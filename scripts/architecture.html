@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Health & Beyond — System Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 1400px 800px; margin: 0; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1400px;
+      height: 800px;
+      background: #ffffff;
+      font-family: 'Inter', sans-serif;
+      color: #142840;
+    }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: #e8e8e8; }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 1400), calc(100vh / 800)); margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.15); }
+    }
+    .diagram {
+      width: 1400px;
+      height: 800px;
+      position: relative;
+      box-sizing: border-box;
+      padding: 50px 60px;
+    }
+    .title {
+      font-size: 28pt;
+      font-weight: 700;
+      color: #142840;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 14pt;
+      color: #5a7a96;
+      margin-bottom: 36px;
+    }
+    .tier-label {
+      position: absolute;
+      left: 60px;
+      font-size: 10pt;
+      font-weight: 600;
+      color: #1e3a5f;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+    .tier-1 { top: 175px; }
+    .tier-2 { top: 365px; }
+    .tier-3 { top: 540px; }
+    .box {
+      position: absolute;
+      border: 1.5px solid #1e3a5f;
+      border-radius: 10px;
+      padding: 18px 24px;
+      box-sizing: border-box;
+      background: #f5f8fb;
+    }
+    .box .label {
+      font-size: 11pt;
+      font-weight: 600;
+      color: #1e3a5f;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .box .name {
+      font-size: 15pt;
+      font-weight: 700;
+      color: #142840;
+      margin-bottom: 6px;
+    }
+    .box .desc {
+      font-size: 10pt;
+      color: #5a7a96;
+      line-height: 1.5;
+    }
+    /* Tier 1: Client */
+    .client {
+      top: 200px;
+      left: 95px;
+      width: 320px;
+      height: 130px;
+      background: #edf3fa;
+    }
+    /* Tier 2: App layer */
+    .app-router {
+      top: 200px;
+      left: 540px;
+      width: 320px;
+      height: 130px;
+      background: #e4ecf5;
+    }
+    .api-routes {
+      top: 200px;
+      left: 985px;
+      width: 320px;
+      height: 130px;
+      background: #e4ecf5;
+    }
+    /* Tier 3: Data + Auth */
+    .prisma {
+      top: 390px;
+      left: 540px;
+      width: 320px;
+      height: 130px;
+      background: #edf3fa;
+    }
+    .sqlite {
+      top: 390px;
+      left: 985px;
+      width: 320px;
+      height: 130px;
+      background: #edf3fa;
+    }
+    .jwt {
+      top: 390px;
+      left: 95px;
+      width: 320px;
+      height: 130px;
+      background: #edf3fa;
+    }
+    /* Connectors as SVG */
+    .arrows {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .footer {
+      position: absolute;
+      bottom: 30px;
+      left: 60px;
+      right: 60px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+      color: #5a7a96;
+      letter-spacing: 1px;
+    }
+    .legend {
+      position: absolute;
+      bottom: 60px;
+      left: 60px;
+      display: flex;
+      gap: 30px;
+      font-size: 9pt;
+      color: #5a7a96;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+    }
+    .swatch-solid { background: #1e3a5f; }
+    .swatch-dashed { background: linear-gradient(to right, #1e3a5f 50%, transparent 50%); background-size: 8px 4px; }
+  </style>
+</head>
+<body>
+  <div class="diagram">
+    <div class="title">System Architecture</div>
+    <div class="subtitle">Health &amp; Beyond · Web Edition · 3-tier client-server model with JWT-authenticated REST</div>
+
+    <div class="tier-label tier-1">Presentation Tier</div>
+    <div class="tier-label tier-2">Application Tier</div>
+    <div class="tier-label tier-3">Data &amp; Security Tier</div>
+
+    <div class="box client">
+      <div class="label">Client</div>
+      <div class="name">Browser</div>
+      <div class="desc">React 19 SPA via custom hash router. Zustand auth store + TanStack Query cache.</div>
+    </div>
+
+    <div class="box app-router">
+      <div class="label">Next.js 16</div>
+      <div class="name">App Router</div>
+      <div class="desc">Server-rendered pages, role guards, full-bleed landing page, public/protected routes.</div>
+    </div>
+
+    <div class="box api-routes">
+      <div class="label">API Routes</div>
+      <div class="name">/api/*</div>
+      <div class="desc">Auth (login, register, me), records, stats, events, notifications. Zod-validated.</div>
+    </div>
+
+    <div class="box jwt">
+      <div class="label">Security</div>
+      <div class="name">JWT (HS256)</div>
+      <div class="desc">WebCrypto-signed tokens. Bearer header. bcryptjs password hashing with legacy fallback.</div>
+    </div>
+
+    <div class="box prisma">
+      <div class="label">ORM</div>
+      <div class="name">Prisma 6</div>
+      <div class="desc">Type-safe queries. Schema in prisma/schema.prisma. Lazy seed on first request.</div>
+    </div>
+
+    <div class="box sqlite">
+      <div class="label">Storage</div>
+      <div class="name">SQLite</div>
+      <div class="desc">db/custom.db — pre-seeded Sudanese demo data. Zero-config portable file.</div>
+    </div>
+
+    <svg class="arrows" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill="#1e3a5f" />
+        </marker>
+      </defs>
+      <!-- Client → App Router (REST/JSON) -->
+      <path d="M 415 265 L 540 265" stroke="#1e3a5f" stroke-width="2" fill="none" marker-end="url(#arrowhead)" />
+      <!-- App Router → API Routes (internal) -->
+      <path d="M 860 265 L 985 265" stroke="#1e3a5f" stroke-width="2" fill="none" marker-end="url(#arrowhead)" />
+      <!-- API Routes → Prisma (queries) -->
+      <path d="M 1145 330 L 1145 360 L 700 360 L 700 390" stroke="#1e3a5f" stroke-width="2" fill="none" marker-end="url(#arrowhead)" />
+      <!-- Prisma → SQLite -->
+      <path d="M 860 455 L 985 455" stroke="#1e3a5f" stroke-width="2" fill="none" marker-end="url(#arrowhead)" />
+      <!-- Client ↔ JWT (Bearer token issued at login, validated each API call) -->
+      <path d="M 255 330 L 255 360 L 255 390" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrowhead)" />
+      <!-- API Routes ↔ JWT (verify on each request) -->
+      <path d="M 1145 330 L 1145 360 L 415 360 L 415 455" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrowhead)" />
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-swatch swatch-solid"></div>
+        <span>Data flow (request / response)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch swatch-dashed"></div>
+        <span>Authentication token flow (JWT)</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>Figure 1 — Three-tier architecture: Browser &rarr; Next.js App Router &rarr; Prisma &rarr; SQLite</span>
+      <span>Health &amp; Beyond · Web Edition · November 2026</span>
+    </div>
+  </div>
+</body>
+</html>
