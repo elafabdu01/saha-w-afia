@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import type { Role } from "@/core/model";
+import LandingPage from "@/features/auth/ui/LandingPage";
 import LoginPage from "@/features/auth/ui/LoginPage";
+import RegisterPage from "@/features/auth/ui/RegisterPage";
 import DashboardPage from "@/features/dashboard/ui/DashboardPage";
 import RecordsPage from "@/features/history/ui/RecordsPage";
 import AddRecordPage from "@/features/add-record/ui/AddRecordPage";
@@ -16,8 +18,10 @@ export interface AppRoute {
   title: string;
   /** When set, only these roles may open the route. */
   roles?: Role[];
-  /** Open without a session (the login screen). */
+  /** Open without a session (login / register / landing). */
   public?: boolean;
+  /** Render full-screen without the AuthLayout wrapper. */
+  fullBleed?: boolean;
   element: ReactNode;
 }
 
@@ -26,7 +30,9 @@ export interface AppRoute {
  * /records/new wins over /records/:patientId.
  */
 export const ROUTES: AppRoute[] = [
+  { path: "/", title: "Health & Beyond", public: true, fullBleed: true, element: <LandingPage /> },
   { path: "/login", title: "Sign in", public: true, element: <LoginPage /> },
+  { path: "/register", title: "Create account", public: true, element: <RegisterPage /> },
   { path: "/dashboard", title: "Dashboard", element: <DashboardPage /> },
   { path: "/records/new", title: "Add Patient Record", roles: ["DOCTOR"], element: <AddRecordPage /> },
   { path: "/records", title: "Patient Records", element: <RecordsPage /> },

@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { ensureSeeded } from "@/server/seed";
 import { fail, ok } from "@/server/respond";
 import { issueToken, type Role } from "@/server/auth";
+import { verifyPassword } from "@/server/password";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,12 @@ export async function POST(req: Request) {
   if (!email || !password) {
     return fail(400, "VALIDATION", "Email and password are required.");
   }
-  const user = await db.user.findFirst({ where: { email, role, password } });
-  if (!user) {
+  const user = await db.user.findFirst({ where: { email, role } });
+  if (!user || !user.password) {
+    return fail(401, "INVALID_CREDENTIALS", "No account matches that email, password and role.");
+  }
+  const valid = await verifyPassword(password, user.password);
+  if (!valid) {
     return fail(401, "INVALID_CREDENTIALS", "No account matches that email, password and role.");
   }
   const { token, expiresAt } = await issueToken({

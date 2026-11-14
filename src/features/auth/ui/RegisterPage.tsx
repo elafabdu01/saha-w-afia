@@ -1,0 +1,408 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  ArrowRight,
+  Building2,
+  CalendarDays,
+  Droplets,
+  Eye,
+  EyeOff,
+  HeartPulse,
+  Loader2,
+  Lock,
+  Mail,
+  MapPin,
+  Phone,
+  Stethoscope,
+  User,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { ApiError } from "@/core/errors/api-error";
+import { takeIntended, useAppRouter } from "@/core/router";
+import { registerInputSchema, type RegisterInput } from "../api";
+import { useRegister } from "../hooks";
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+
+export default function RegisterPage() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const { navigate } = useAppRouter();
+  const registerMutation = useRegister();
+
+  const form = useForm<RegisterInput>({
+    resolver: zodResolver(registerInputSchema),
+    defaultValues: {
+      role: "PATIENT",
+      name: "",
+      email: "",
+      password: "",
+      phone: "",
+      city: "",
+      state: "",
+      bloodGroup: "O+",
+      dob: "",
+      qualification: "",
+      specialization: "",
+      hospital: "",
+      yearsExperience: 0,
+    } as RegisterInput,
+  });
+  const role = form.watch("role");
+  const errors = form.formState.errors;
+
+  const onSubmit = form.handleSubmit((values) => {
+    setServerError(null);
+    registerMutation.mutate(values, {
+      onSuccess: (data) => {
+        toast.success("Account created", {
+          description: `Welcome, ${data.user.name} (${data.user.role.toLowerCase()}).`,
+        });
+        navigate(takeIntended() ?? "/dashboard");
+      },
+      onError: (err) => {
+        setServerError(
+          err instanceof ApiError
+            ? err.message
+            : "Unable to create the account right now. Please try again."
+        );
+      },
+    });
+  });
+
+  return (
+    <div className="rounded-2xl border bg-card/95 p-6 shadow-xl backdrop-blur sm:p-8">
+      <div className="flex items-center gap-3">
+        <span className="bg-brand-gradient flex size-12 items-center justify-center rounded-2xl text-white shadow-md">
+          <HeartPulse className="size-6" aria-hidden />
+        </span>
+        <div className="leading-tight">
+          <h1 className="text-xl font-semibold">Create your account</h1>
+          <p className="text-sm text-muted-foreground">
+            Join Health &amp; Beyond in under a minute
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
+        {/* Role segmented control */}
+        <fieldset>
+          <legend className="sr-only">Account type</legend>
+          <div
+            className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1"
+            role="group"
+            aria-label="Account type"
+          >
+            {(["PATIENT", "DOCTOR"] as const).map((r) => {
+              const active = role === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    form.setValue("role", r, { shouldValidate: true });
+                    setServerError(null);
+                  }}
+                  className={cn(
+                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                    active
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {r === "DOCTOR" ? (
+                    <Stethoscope className="size-4" aria-hidden />
+                  ) : (
+                    <User className="size-4" aria-hidden />
+                  )}
+                  {r === "DOCTOR" ? "Doctor" : "Patient"}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <Field label="Full name" error={errors.name?.message as string | undefined}>
+          <div className="relative">
+            <User
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              className="pl-9"
+              autoComplete="name"
+              placeholder="Fatma Hassan Adam"
+              aria-invalid={Boolean(errors.name)}
+              {...form.register("name")}
+            />
+          </div>
+        </Field>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Email" error={errors.email?.message as string | undefined}>
+            <div className="relative">
+              <Mail
+                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                type="email"
+                className="pl-9"
+                autoComplete="email"
+                placeholder="you@example.com"
+                aria-invalid={Boolean(errors.email)}
+                {...form.register("email")}
+              />
+            </div>
+          </Field>
+          <Field label="Phone" error={errors.phone?.message as string | undefined}>
+            <div className="relative">
+              <Phone
+                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                type="tel"
+                className="pl-9"
+                autoComplete="tel"
+                placeholder="+249 91 234 5678"
+                aria-invalid={Boolean(errors.phone)}
+                {...form.register("phone")}
+              />
+            </div>
+          </Field>
+        </div>
+
+        <Field label="Password" error={errors.password?.message as string | undefined}>
+          <div className="relative">
+            <Lock
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type={showPassword ? "text" : "password"}
+              className="pl-9 pr-10"
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              aria-invalid={Boolean(errors.password)}
+              {...form.register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" aria-hidden />
+              ) : (
+                <Eye className="size-4" aria-hidden />
+              )}
+            </button>
+          </div>
+        </Field>
+
+        {role === "DOCTOR" ? (
+          <div className="space-y-4 rounded-xl border bg-muted/30 p-4">
+            <Field
+              label="Qualification"
+              error={errors.qualification?.message as string | undefined}
+            >
+              <Input
+                placeholder="MBBS, MD (Internal Medicine)"
+                aria-invalid={Boolean(errors.qualification)}
+                {...form.register("qualification")}
+              />
+            </Field>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label="Specialization"
+                error={errors.specialization?.message as string | undefined}
+              >
+                <Input
+                  placeholder="Internal Medicine"
+                  aria-invalid={Boolean(errors.specialization)}
+                  {...form.register("specialization")}
+                />
+              </Field>
+              <Field
+                label="Hospital / Clinic"
+                error={errors.hospital?.message as string | undefined}
+              >
+                <div className="relative">
+                  <Building2
+                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <Input
+                    className="pl-9"
+                    placeholder="Khartoum Teaching Hospital"
+                    aria-invalid={Boolean(errors.hospital)}
+                    {...form.register("hospital")}
+                  />
+                </div>
+              </Field>
+            </div>
+            <Field
+              label="Years of experience"
+              error={errors.yearsExperience?.message as string | undefined}
+            >
+              <Input
+                type="number"
+                min={0}
+                max={70}
+                placeholder="5"
+                aria-invalid={Boolean(errors.yearsExperience)}
+                {...form.register("yearsExperience", { valueAsNumber: true })}
+              />
+            </Field>
+          </div>
+        ) : (
+          <div className="space-y-4 rounded-xl border bg-muted/30 p-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field
+                label="Blood group"
+                error={errors.bloodGroup?.message as string | undefined}
+              >
+                <div className="relative">
+                  <Droplets
+                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <Select
+                    value={form.watch("bloodGroup")}
+                    onValueChange={(v) =>
+                      form.setValue("bloodGroup", v as (typeof BLOOD_GROUPS)[number], {
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    <SelectTrigger className="pl-9">
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {BLOOD_GROUPS.map((g) => (
+                        <SelectItem key={g} value={g}>
+                          {g}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </Field>
+              <Field label="Date of birth" error={errors.dob?.message as string | undefined}>
+                <div className="relative">
+                  <CalendarDays
+                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <Input
+                    type="date"
+                    className="pl-9"
+                    aria-invalid={Boolean(errors.dob)}
+                    {...form.register("dob")}
+                  />
+                </div>
+              </Field>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="City" error={errors.city?.message as string | undefined}>
+            <div className="relative">
+              <MapPin
+                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                className="pl-9"
+                placeholder="Khartoum"
+                aria-invalid={Boolean(errors.city)}
+                {...form.register("city")}
+              />
+            </div>
+          </Field>
+          {role === "PATIENT" && (
+            <Field label="State" error={errors.state?.message as string | undefined}>
+              <Input
+                placeholder="Khartoum"
+                aria-invalid={Boolean(errors.state)}
+                {...form.register("state")}
+              />
+            </Field>
+          )}
+        </div>
+
+        {serverError ? (
+          <p
+            role="alert"
+            className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            {serverError}
+          </p>
+        ) : null}
+
+        <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
+          {registerMutation.isPending ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden /> Creating account…
+            </>
+          ) : (
+            <>
+              Create account <ArrowRight className="size-4" aria-hidden />
+            </>
+          )}
+        </Button>
+      </form>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        Already have an account?{" "}
+        <button
+          type="button"
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+          onClick={() => navigate("/login")}
+        >
+          Sign in
+        </button>
+      </p>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      {children}
+      {error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

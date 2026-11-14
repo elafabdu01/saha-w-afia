@@ -1,0 +1,101 @@
+import { db } from "@/lib/db";
+import { ensureSeeded } from "@/server/seed";
+import { fail, ok } from "@/server/respond";
+import { issueToken, type Role } from "@/server/auth";
+import { hashPassword } from "@/server/password";
+import { z } from "zod";
+
+export const dynamic = "force-dynamic";
+
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
+
+const sharedFields = {
+  name: z.string().trim().min(3, "Name must be 3-80 characters").max(80),
+  email: z.email("Enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  phone: z.string().trim().min(6, "Phone number is required"),
+  city: z.string().trim().min(2, "City is required"),
+};
+
+const registerSchema = z.discriminatedUnion("role", [
+  z.object({
+    ...sharedFields,
+    role: z.literal("DOCTOR"),
+    qualification: z.string().trim().min(2, "Qualification is required").max(80),
+    specialization: z.string().trim().min(2, "Specialization is required").max(60),
+    hospital: z.string().trim().min(2, "Hospital/clinic is required").max(80),
+    yearsExperience: z.coerce
+      .number()
+      .int("Years must be a whole number")
+      .min(0, "Years cannot be negative")
+      .max(70, "Years must be 70 or fewer"),
+  }),
+  z.object({
+    ...sharedFields,
+    role: z.literal("PATIENT"),
+    state: z.string().trim().min(2, "State is required"),
+    bloodGroup: z.enum(BLOOD_GROUPS, { message: "Select a blood group" }),
+    dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD"),
+  }),
+]);
+
+/** 12-digit health-card number, uniqueness-checked (mirrors /api/records). */
+async function genPatientId(): Promise<string> {
+  for (;;) {
+    const pid = String(Math.floor(100000000000 + Math.random() * 900000000000));
+    const clash = await db.user.findFirst({ where: { role: "PATIENT", patientId: pid } });
+    if (!clash) return pid;
+  }
+}
+
+export async function POST(req: Request) {
+  await ensureSeeded();
+  const body = await req.json().catch(() => null);
+  const parsed = registerSchema.safeParse(body);
+  if (!parsed.success) {
+    const msg = parsed.error.issues[0]?.message ?? "Invalid input.";
+    return fail(400, "VALIDATION", msg);
+  }
+  const data = parsed.data;
+  const email = data.email.toLowerCase();
+
+  // Email is @unique — check first so we return a clean 409 instead of a Prisma crash.
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    return fail(409, "EMAIL_TAKEN", "An account with that email already exists.");
+  }
+
+  const password = await hashPassword(data.password);
+
+  let id: string;
+  if (data.role === "DOCTOR") {
+    id = `D${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    await db.user.create({
+      data: {
+        id, role: "DOCTOR", name: data.name, email, password,
+        phone: data.phone, qualification: data.qualification,
+        specialization: data.specialization, yearsExperience: data.yearsExperience,
+        hospital: data.hospital, city: data.city, state: "—",
+      },
+    });
+  } else {
+    id = `U${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const patientId = await genPatientId();
+    await db.user.create({
+      data: {
+        id, role: "PATIENT", name: data.name, email, password,
+        phone: data.phone, patientId, bloodGroup: data.bloodGroup,
+        dob: data.dob, city: data.city, state: data.state, cardIssued: false,
+      },
+    });
+  }
+
+  // Same response contract as /api/auth/login so the client can signIn() directly.
+  const { token, expiresAt } = await issueToken({
+    id, role: data.role as Role, name: data.name,
+  });
+  return ok(
+    { token, expiresAt, user: { id, role: data.role, name: data.name, email } },
+    201,
+  );
+}

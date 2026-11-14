@@ -27,13 +27,13 @@ const DEMO_ACCOUNTS = [
   {
     role: "DOCTOR" as const,
     label: "Doctor",
-    email: "dr.mehta@healthandbeyond.xyz",
+    email: "mohamed.alhassan@healthandbeyond.xyz",
     password: "Doctor@123",
   },
   {
     role: "PATIENT" as const,
     label: "Patient",
-    email: "alex.rivera@healthandbeyond.xyz",
+    email: "ahmed.elsayed@healthandbeyond.xyz",
     password: "Patient@123",
   },
 ];

@@ -66,7 +66,10 @@ This is the single source of truth for hashing/verifying. The backward-compat br
 
 ```ts
 // src/server/password.ts
-import bcrypt from "bcryptjs";
+// Note the namespace import: bcryptjs 3.x ships named exports only
+// (no default export), so `import bcrypt from "bcryptjs"` would be
+// undefined at runtime under Turbopack/ESM.
+import * as bcrypt from "bcryptjs";
 
 const ROUNDS = 10;
 

@@ -32,8 +32,7 @@ export function AppRouter() {
 
   // Give the URL a shareable hash from the very first paint.
   useEffect(() => {
-    if (!window.location.hash) navigate(user ? "/dashboard" : "/login");
-     
+    if (!window.location.hash) navigate(user ? "/dashboard" : "/");
   }, []);
 
   // Auto-logout the moment the access token expires.
@@ -48,7 +47,8 @@ export function AppRouter() {
 
   // Guard chain: redirect in effects, render nothing while redirecting.
   const guard = useMemo<{ ok: boolean; to?: string; denied?: boolean }>(() => {
-    if (path === "/") return { ok: false, to: user ? "/dashboard" : "/login" };
+    // Logged-out visitors stay on the landing page; members go to the app.
+    if (path === "/" && user) return { ok: false, to: "/dashboard" };
     if (!match) return { ok: true };
     const { route } = match;
     if (route.public && user) return { ok: false, to: "/dashboard" };
@@ -87,6 +87,7 @@ export function AppRouter() {
   }
 
   const { route } = match;
+  if (route.fullBleed) return <>{route.element}</>;
   return route.public ? (
     <AuthLayout>{route.element}</AuthLayout>
   ) : (
