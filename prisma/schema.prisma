@@ -1,0 +1,67 @@
+// Health & Beyond — data model mirroring the original platform's API contract.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String  @id
+  role           String // 'DOCTOR' | 'PATIENT'
+  name           String
+  email          String? @unique
+  password       String? // demo store keeps plain passwords; the real platform hashes them
+  phone          String?
+  patientId      String? @unique
+  qualification  String?
+  specialization String?
+  yearsExperience Int?
+  hospital       String?
+  bloodGroup     String?
+  dob            String?
+  city           String?
+  state          String?
+  cardIssued     Boolean @default(false)
+}
+
+model PatientRecord {
+  id           Int    @id @default(autoincrement())
+  patientId    String
+  patientName  String
+  disease      String
+  description  String
+  prescription String
+  city         String
+  state        String
+  doctorName   String
+  date         String // ISO yyyy-mm-dd, matches the platform API
+
+  @@index([patientId])
+  @@index([date])
+}
+
+model HealthEvent {
+  id          Int    @id @default(autoincrement())
+  title       String
+  organizer   String
+  date        String
+  time        String
+  description String
+  address     String
+  city        String
+}
+
+model Notification {
+  id     Int     @id @default(autoincrement())
+  userId String
+  title  String
+  body   String
+  type   String
+  date   String
+  isRead Boolean @default(false)
+
+  @@index([userId])
+}
