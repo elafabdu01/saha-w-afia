@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repackage the improved Health & Beyond project into a downloadable zip.
+"""Repackage the Saha w Afia web project into a downloadable zip.
 
 Builds `download/health-beyond-web.zip` containing the full source tree
 plus a pre-seeded SQLite DB and the SETUP-LOCAL.md guide, while excluding
@@ -64,7 +64,7 @@ for path in ROOT.rglob("*"):
     total_bytes += path.stat().st_size
 
 # Write the SETUP-LOCAL.md from the previous zip into the package (overwrite any local copy)
-setup_md = """# Health & Beyond — Web Edition (local development)
+setup_md = """# Saha w Afia — Web Edition (local development)
 
 Full-stack Next.js app: **Next.js 16 (Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Prisma 6 + SQLite · Zustand · TanStack Query/Table · Recharts · ZXing (QR) · bcryptjs**
 

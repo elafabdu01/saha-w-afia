@@ -1,7 +1,7 @@
 /** English dictionary — the canonical shape mirrored by ar.ts. */
 export const en = {
   common: {
-    appName: "Health & Beyond",
+    appName: "Saha w Afia",
     tagline: "Web Edition",
     signIn: "Sign in",
     signOut: "Sign out",
@@ -63,7 +63,7 @@ export const en = {
     FORBIDDEN: "You do not have permission to do that.",
     FORBIDDEN_ROLE: "This area is only available to doctor accounts.",
     PATIENT_NOT_FOUND: "No patient found with that ID.",
-    NETWORK: "Cannot reach the Health & Beyond API. Check your connection and try again.",
+    NETWORK: "Cannot reach the Saha w Afia API. Check your connection and try again.",
     AUTH: "Your session has expired. Please sign in again.",
     UNKNOWN: "Something went wrong. Please try again.",
     sessionExpiredTitle: "Session expired",
@@ -72,7 +72,6 @@ export const en = {
     doctorsOnlyDesc: "That area is available to doctor accounts.",
   },
   landing: {
-    badge: "Web edition · Sudan",
     headline: "Your health, beyond the clinic visit.",
     sub: "Track medical records, find doctors and health events near you, follow your vaccinations — all in one secure place.",
     ctaCreate: "Create your account",
@@ -103,22 +102,11 @@ export const en = {
     how2d: "Doctors add visits and prescriptions; your QR card carries your ID.",
     how3t: "Stay in control",
     how3d: "Approve who sees your records and follow vaccination dates.",
-    footerNote: "Health & Beyond · responsive web edition of the Flutter app ·",
     footerLink: "Create an account",
     footerLink2: "to get started",
-    ctaTitle: "Ready to take charge of your health file?",
-    statVaccines: "Vaccinations tracked",
-    trustTitle: "Your records, your rules",
-    trustSub: "Health data is sensitive. This is exactly how access works before any doctor can open your file.",
-    trust1t: "A doctor finds you",
-    trust1d: "After scanning your QR card, the doctor sends an access request — there is no silent peeking.",
-    trust2t: "You decide",
-    trust2d: "The request lands in your notifications. Approve or deny it — the choice is always yours.",
-    trust3t: "Access only after approval",
-    trust3d: "Only doctors you approved can open your history, and you can review who has access at any time.",
   },
   login: {
-    title: "Health & Beyond",
+    title: "Saha w Afia",
     subtitle: "Sign in to your health dashboard",
     accountType: "Account type",
     email: "Email",
@@ -140,7 +128,7 @@ export const en = {
   },
   register: {
     title: "Create your account",
-    subtitle: "Join Health & Beyond in under a minute",
+    subtitle: "Join Saha w Afia in under a minute",
     accountType: "Account type",
     fullName: "Full name",
     fullNamePh: "Fatma Hassan Adam",

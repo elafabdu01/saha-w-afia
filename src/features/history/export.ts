@@ -54,7 +54,7 @@ export function exportRecordsCsv(rows: MedicalRecord[]) {
 export function exportRecordsPdf(rows: MedicalRecord[], scopeLabel = "All patients") {
   const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
   doc.setFontSize(16);
-  doc.text("Health & Beyond", 40, 46);
+  doc.text("Saha w Afia", 40, 46);
   doc.setFontSize(10);
   doc.setTextColor(110);
   doc.text(

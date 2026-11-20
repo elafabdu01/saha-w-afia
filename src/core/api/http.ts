@@ -40,7 +40,7 @@ export async function api<T>(
   } catch {
     throw new ApiError(
       "NETWORK",
-      "Cannot reach the Health & Beyond API. Check your connection and try again.",
+      "Cannot reach the Saha w Afia API. Check your connection and try again.",
       0
     );
   }

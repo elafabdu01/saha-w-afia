@@ -37,7 +37,7 @@ export interface RouteMatch {
  * /records/new wins over /records/:patientId.
  */
 export const ROUTES: AppRoute[] = [
-  { path: "/", title: "Health & Beyond", public: true, fullBleed: true, element: <LandingPage /> },
+  { path: "/", title: "Saha w Afia", public: true, fullBleed: true, element: <LandingPage /> },
   { path: "/login", title: "Sign in", public: true, element: <LoginPage /> },
   { path: "/register", title: "Create account", public: true, element: <RegisterPage /> },
   { path: "/dashboard", title: "Dashboard", element: <DashboardPage /> },

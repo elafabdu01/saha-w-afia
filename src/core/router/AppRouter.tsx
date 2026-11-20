@@ -73,7 +73,7 @@ export function AppRouter() {
 
   // Keep the tab title and scroll position in sync with the route.
   useEffect(() => {
-    document.title = `${routeTitle(path)} · Health & Beyond`;
+    document.title = `${routeTitle(path)} · Saha w Afia`;
   }, [path]);
   useEffect(() => {
     window.scrollTo({ top: 0 });

@@ -42,7 +42,7 @@ def center_text(text, font, y, fill=(255, 255, 255)):
     bb = d.textbbox((0, 0), text, font=font)
     d.text(((W - (bb[2]-bb[0]))/2 - bb[0], y), text, font=font, fill=fill)
 
-center_text("Health & Beyond", f_title, 270)
+center_text("Saha w Afia", f_title, 270)
 center_text("Your health, beyond the clinic visit.", f_sub, 395)
 
 # chips

@@ -40,7 +40,7 @@ export function resolveRoute(path: string): RouteMatch | null {
 }
 
 export function routeTitle(path: string): string {
-  return resolveRoute(path)?.route.title ?? "Health & Beyond";
+  return resolveRoute(path)?.route.title ?? "Saha w Afia";
 }
 
 /** Hash-based router: keeps deep links (#/records/249874672148) shareable on a single page. */
