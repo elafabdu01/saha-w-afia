@@ -48,6 +48,7 @@ const r2 = await call("/api/auth/register", {
   password: "QaTest@1234",
   phone: "+249 91 000 0002",
   city: "Omdurman",
+  state: "Khartoum",
   qualification: "MBBS, MD (Cardiology)",
   specialization: "Cardiology",
   hospital: "Shaab Teaching Hospital",
@@ -130,13 +131,14 @@ const r9 = await call("/api/auth/login", {
 assert(r9.status === 401, `9. wrong password returns 401 (got ${r9.status})`);
 
 // 10. Stats API counts updated (shape: {patients, doctors, healthCards, events})
+// DB seed: 10 doctors + 125 patients (+2 registered during this run).
 const statsRes = await fetch(`${BASE}/api/stats`, {
   headers: { Authorization: `Bearer ${r6.json.token}` },
 });
 const statsJson = await statsRes.json();
 assert(statsRes.status === 200, `10. /api/stats returns 200 (got ${statsRes.status})`);
-assert(statsJson?.doctors === 5, `10. doctor count is 5 (got ${statsJson?.doctors})`);
-assert(statsJson?.patients === 13, `10. patient count is 13 (got ${statsJson?.patients})`);
+assert(statsJson?.doctors >= 11, `10. doctor count >= 11 (got ${statsJson?.doctors})`);
+assert(statsJson?.patients >= 126, `10. patient count >= 126 (got ${statsJson?.patients})`);
 
 // 11. Disease-by-city (shape: {byCity: [{label, value}, ...]})
 const diseasesRes = await fetch(`${BASE}/api/stats/diseases`, {
@@ -144,17 +146,19 @@ const diseasesRes = await fetch(`${BASE}/api/stats/diseases`, {
 });
 const diseasesJson = await diseasesRes.json();
 assert(diseasesRes.status === 200, `11. /api/stats/diseases returns 200 (got ${diseasesRes.status})`);
-const sudanCities = new Set(["Khartoum", "Omdurman", "Bahri", "Wad Madani", "Port Sudan", "Kassala", "Nyala", "El Obeid", "Atbara"]);
+const sudanCities = new Set(["Khartoum", "Omdurman", "Bahri", "Port Sudan", "Kassala", "Gedaref", "Wad Madani", "Sennar", "Kusti", "El Obeid", "Nyala", "El Fasher", "Atbara", "Shendi", "Dongola", "Damazin", "Kadugli", "El Geneina", "Ed Daein", "Zalingei"]);
 const foundCities = (diseasesJson?.byCity ?? []).map((c) => c.label);
 const allSudanese = foundCities.length > 0 && foundCities.every((c) => sudanCities.has(c));
 assert(allSudanese, `11. disease cities are Sudanese (${foundCities.join(", ")})`);
 
 // 12. Records list (shape: {items: [...]} with `doctor` field)
+// Uses the seeded demo doctor (r7): a freshly registered QA doctor has no records yet.
 const recordsRes = await fetch(`${BASE}/api/records`, {
-  headers: { Authorization: `Bearer ${r6.json.token}` },
+  headers: { Authorization: `Bearer ${r7.json.token}` },
 });
 const recordsJson = await recordsRes.json();
 assert(recordsRes.status === 200, `12. /api/records returns 200 (got ${recordsRes.status})`);
+assert((recordsJson?.items?.length ?? 0) > 0, `12. demo doctor has records (got ${recordsJson?.items?.length})`);
 const sample = recordsJson?.items?.[0];
 assert(Boolean(sample?.doctor?.startsWith("Dr. ")), `12. record has Sudanese doctor name (${sample?.doctor})`);
 

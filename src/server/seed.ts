@@ -176,7 +176,7 @@ async function run(): Promise<void> {
           password: u[1] === "DOCTOR" ? PASSWORD_HASH_DOCTOR : PASSWORD_HASH_PATIENT,
           phone: u[4],
           ...(u[1] === "DOCTOR"
-            ? { qualification: u[5], specialization: u[6], yearsExperience: Number(u[7]), hospital: u[8] }
+            ? { qualification: u[5], specialization: u[6], yearsExperience: Number(u[7]), hospital: String(u[8]) }
             : { patientId: u[5], bloodGroup: u[6], dob: String(u[7]), cardIssued: u[8] === true || u[8] === "true" }),
           city: u[9], state: u[10], lat: u[11], lng: u[12], isAvailable: u[1] === "DOCTOR" ? u[13] : false,
         })),

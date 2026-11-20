@@ -68,6 +68,9 @@ export default function RegisterPage() {
   });
   const role = form.watch("role");
   const errors = form.formState.errors;
+  /** Union form: role-specific fields need a permissive error lookup. */
+  const roleError = (key: string) =>
+    (errors as Record<string, { message?: string } | undefined>)[key]?.message;
 
   const onSubmit = form.handleSubmit((values) => {
     setServerError(null);
@@ -222,28 +225,28 @@ export default function RegisterPage() {
           <div className="space-y-4 rounded-xl border bg-muted/30 p-4">
             <Field
               label={t("register.qualification")}
-              error={errors.qualification?.message as string | undefined}
+              error={roleError("qualification")}
             >
               <Input
                 placeholder={t("register.qualificationPh")}
-                aria-invalid={Boolean(errors.qualification)}
+                aria-invalid={Boolean(roleError("qualification"))}
                 {...form.register("qualification")}
               />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label={t("register.specialization")}
-                error={errors.specialization?.message as string | undefined}
+                error={roleError("specialization")}
               >
                 <Input
                   placeholder={t("register.specializationPh")}
-                  aria-invalid={Boolean(errors.specialization)}
+                  aria-invalid={Boolean(roleError("specialization"))}
                   {...form.register("specialization")}
                 />
               </Field>
               <Field
                 label={t("register.hospital")}
-                error={errors.hospital?.message as string | undefined}
+                error={roleError("hospital")}
               >
                 <div className="relative">
                   <Building2
@@ -253,7 +256,7 @@ export default function RegisterPage() {
                   <Input
                     className="ps-9"
                     placeholder={t("register.hospitalPh")}
-                    aria-invalid={Boolean(errors.hospital)}
+                    aria-invalid={Boolean(roleError("hospital"))}
                     {...form.register("hospital")}
                   />
                 </div>
@@ -261,14 +264,14 @@ export default function RegisterPage() {
             </div>
             <Field
               label={t("register.years")}
-              error={errors.yearsExperience?.message as string | undefined}
+              error={roleError("yearsExperience")}
             >
               <Input
                 type="number"
                 min={0}
                 max={70}
                 placeholder="5"
-                aria-invalid={Boolean(errors.yearsExperience)}
+                aria-invalid={Boolean(roleError("yearsExperience"))}
                 {...form.register("yearsExperience", { valueAsNumber: true })}
               />
             </Field>
@@ -278,7 +281,7 @@ export default function RegisterPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
                 label={t("register.bloodGroup")}
-                error={errors.bloodGroup?.message as string | undefined}
+                error={roleError("bloodGroup")}
               >
                 <div className="relative">
                   <Droplets
@@ -306,7 +309,7 @@ export default function RegisterPage() {
                   </Select>
                 </div>
               </Field>
-              <Field label={t("register.dob")} error={errors.dob?.message as string | undefined}>
+              <Field label={t("register.dob")} error={roleError("dob")}>
                 <div className="relative">
                   <CalendarDays
                     className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -315,7 +318,7 @@ export default function RegisterPage() {
                   <Input
                     type="date"
                     className="ps-9"
-                    aria-invalid={Boolean(errors.dob)}
+                    aria-invalid={Boolean(roleError("dob"))}
                     {...form.register("dob")}
                   />
                 </div>

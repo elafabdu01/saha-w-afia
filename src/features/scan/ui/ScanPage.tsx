@@ -9,7 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAppRouter } from "@/core/router";
-import { patientIdError } from "@/core/utils/validate";
+import { useI18n } from "@/core/i18n";
+import { patientIdErrorKey } from "@/core/utils/validate";
 import { PageHeader } from "@/shared/components/PageHeader";
 
 type CameraState = "idle" | "starting" | "scanning" | "denied" | "error";
@@ -18,6 +19,7 @@ const DEMO_ID = "249874672148";
 
 export default function ScanPage() {
   const { navigate } = useAppRouter();
+  const { t } = useI18n();
   const [tab, setTab] = useState("camera");
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -90,9 +92,9 @@ export default function ScanPage() {
   };
 
   const submitManual = () => {
-    const err = patientIdError(manualValue);
+    const err = patientIdErrorKey(manualValue);
     if (err) {
-      setManualError(err);
+      setManualError(t(`records.lookupErr.${err}`));
       return;
     }
     toast.success("Looking up patient", { description: `Opening records for ${manualValue.trim()}.` });

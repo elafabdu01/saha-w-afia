@@ -16,16 +16,16 @@ import { ApiError, friendlyMessage } from "@/core/errors/api-error";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 const PREFIX = `${API_BASE_URL}/api`;
 
-interface ApiOptions<S extends z.ZodType> {
+interface ApiOptions<T> {
   method?: "GET" | "POST";
   body?: unknown;
-  schema: S;
+  schema: z.ZodType<T>;
 }
 
-export async function api<S extends z.ZodType>(
+export async function api<T>(
   path: string,
-  opts: ApiOptions<S>
-): Promise<z.output<S>> {
+  opts: ApiOptions<T>
+): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   const token = useAuthStore.getState().token;
   if (token) headers.authorization = `Bearer ${token}`;

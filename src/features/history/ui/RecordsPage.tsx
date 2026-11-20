@@ -45,10 +45,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApiError } from "@/core/errors/api-error";
+import { useI18n } from "@/core/i18n";
 import { useAppRouter } from "@/core/router";
 import { useAuthStore } from "@/core/store/auth";
 import { formatDate } from "@/core/utils/format";
-import { patientIdError } from "@/core/utils/validate";
+import { patientIdErrorKey } from "@/core/utils/validate";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { PageHeader } from "@/shared/components/PageHeader";
@@ -126,11 +127,12 @@ function PatientSummaryCard({ patientId }: { patientId: string }) {
 }
 
 function LookupBar({ onLookup }: { onLookup: (id: string) => void }) {
+  const { t } = useI18n();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
-    const err = patientIdError(value);
-    if (err) setError(err);
+    const err = patientIdErrorKey(value);
+    if (err) setError(t(`records.lookupErr.${err}`));
     else onLookup(value.trim());
   };
   return (

@@ -394,7 +394,7 @@ export const en = {
     deny: "Deny",
     revoke: "Revoke",
     approvedToast: "Access approved",
-    approvedDesc: "{doctor} can now view your records.",
+    approvedToastDesc: "{doctor} can now view your records.",
     deniedToast: "Request denied",
     deniedDesc: "{doctor} will not be able to open your records.",
     revokedToast: "Access revoked",

@@ -291,7 +291,7 @@ export const ar: Dict = {
     },
     notFoundTitle: "لا يوجد مريض بالرقم {id}",
     notFoundDesc: "تحقق من الرقم وحاول مجددًا، أو أضف سجلًا لتسجيل المريض.",
-    couldnOpen: "تعذّر فتح هذا الملف",
+    couldntOpen: "تعذّر فتح هذا الملف",
   },
   addRecord: {
     title: "إضافة سجل مريض",
@@ -396,7 +396,7 @@ export const ar: Dict = {
     deny: "رفض",
     revoke: "سحب الإذن",
     approvedToast: "تمت الموافقة",
-    approvedDesc: "يمكن لـ{doctor} الآن عرض سجلاتك.",
+    approvedToastDesc: "يمكن لـ{doctor} الآن عرض سجلاتك.",
     deniedToast: "تم رفض الطلب",
     deniedDesc: "لن يتمكن {doctor} من فتح سجلاتك.",
     revokedToast: "تم سحب الإذن",

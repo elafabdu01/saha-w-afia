@@ -23,7 +23,7 @@ import { useI18n } from "@/core/i18n";
 import { useLocalNames } from "@/core/i18n";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { CAMPAIGNS, campaignContent, type SpreadLevel } from "@/shared/content/campaigns";
-import { getStats } from "@/features/dashboard/api";
+import { getSpreadStats } from "@/features/dashboard/api";
 import { useQuery } from "@tanstack/react-query";
 
 const LEVEL_STYLE: Record<SpreadLevel, { cls: string; icon: typeof AlertTriangle }> = {
@@ -39,7 +39,7 @@ export default function CampaignsPage() {
   const [filter, setFilter] = useState<string>("all");
 
   // Real case counts from the platform to enrich each campaign card.
-  const statsQuery = useQuery({ queryKey: ["stats", "spread"], queryFn: getStats });
+  const statsQuery = useQuery({ queryKey: ["stats", "spread"], queryFn: getSpreadStats });
 
   const caseCounts = useMemo(() => {
     const map = new Map<string, number>();

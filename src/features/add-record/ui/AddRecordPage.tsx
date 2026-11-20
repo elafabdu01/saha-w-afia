@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
@@ -28,9 +28,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/core/errors/api-error";
+import { useI18n } from "@/core/i18n";
 import { useAppRouter } from "@/core/router";
 import { PageHeader } from "@/shared/components/PageHeader";
-import { addRecordSchema, CITIES, DISEASES, STATES, type AddRecordInput } from "../api";
+import { makeAddRecordSchema, CITIES, CITY_TO_STATE, DISEASES, STATES, type AddRecordInput } from "../api";
 import { useCreateRecord } from "../hooks";
 
 function DiseaseCombobox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -87,10 +88,12 @@ function CharCounter({ value, max }: { value: string; max: number }) {
 
 export default function AddRecordPage() {
   const { navigate } = useAppRouter();
+  const { t } = useI18n();
   const createMutation = useCreateRecord();
 
+  const schema = useMemo(() => makeAddRecordSchema(t), [t]);
   const form = useForm<AddRecordInput>({
-    resolver: zodResolver(addRecordSchema),
+    resolver: zodResolver(schema),
     defaultValues: { patientName: "", disease: "", description: "", prescription: "", city: "", state: "" },
   });
   const errors = form.formState.errors;
@@ -194,7 +197,15 @@ export default function AddRecordPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>City</Label>
-              <Select onValueChange={(v) => form.setValue("city", v, { shouldValidate: true })}>
+              <Select
+                value={form.watch("city")}
+                onValueChange={(v) => {
+                  form.setValue("city", v, { shouldValidate: true });
+                  // keep the state consistent with the chosen city
+                  const st = CITY_TO_STATE[v];
+                  if (st) form.setValue("state", st, { shouldValidate: true });
+                }}
+              >
                 <SelectTrigger className="w-full" aria-label="Treatment city">
                   <SelectValue placeholder="Select city" />
                 </SelectTrigger>
@@ -214,7 +225,10 @@ export default function AddRecordPage() {
             </div>
             <div className="space-y-2">
               <Label>State</Label>
-              <Select onValueChange={(v) => form.setValue("state", v, { shouldValidate: true })}>
+              <Select
+                value={form.watch("state")}
+                onValueChange={(v) => form.setValue("state", v, { shouldValidate: true })}
+              >
                 <SelectTrigger className="w-full" aria-label="State">
                   <SelectValue placeholder="Select state" />
                 </SelectTrigger>

@@ -552,7 +552,7 @@ function RequestsTab() {
 function toastApprove(name: string) {
   const { t } = useI18nStoreShim();
   import("sonner").then(({ toast }) =>
-    toast.success(t("requests.approvedToast"), { description: t("requests.approvedDesc", { doctor: name }) })
+    toast.success(t("requests.approvedToast"), { description: t("requests.approvedToastDesc", { doctor: name }) })
   );
 }
 function toastDeny(name: string) {
