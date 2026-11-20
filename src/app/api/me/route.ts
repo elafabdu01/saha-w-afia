@@ -18,6 +18,7 @@ export async function GET(req: Request) {
       id: u.id, role: u.role, name: u.name, email: u.email, phone: u.phone,
       qualification: u.qualification, specialization: u.specialization,
       yearsExperience: u.yearsExperience, hospital: u.hospital, city: u.city,
+      state: u.state, isAvailable: u.isAvailable,
     });
   }
   return ok({

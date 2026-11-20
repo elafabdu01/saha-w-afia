@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/sonner";
 import { useAuthStore } from "@/core/store/auth";
+import { useI18nStore } from "@/core/i18n/store";
 
 /**
  * Clears the server-cache layer whenever the signed-in user changes, so a
@@ -21,6 +22,17 @@ function AuthCacheSync() {
       }),
     [qc]
   );
+  return null;
+}
+
+/** Keeps <html lang> and direction in sync with the selected UI language. */
+function LangSync() {
+  const lang = useI18nStore((s) => s.lang);
+  useEffect(() => {
+    const el = document.documentElement;
+    el.lang = lang;
+    el.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
   return null;
 }
 
@@ -47,6 +59,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     >
       <QueryClientProvider client={client}>
         <AuthCacheSync />
+        <LangSync />
         {children}
         <Toaster richColors position="top-right" closeButton />
       </QueryClientProvider>

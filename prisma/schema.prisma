@@ -9,22 +9,26 @@ datasource db {
 }
 
 model User {
-  id             String  @id
-  role           String // 'DOCTOR' | 'PATIENT'
-  name           String
-  email          String? @unique
-  password       String? // demo store keeps plain passwords; the real platform hashes them
-  phone          String?
-  patientId      String? @unique
-  qualification  String?
-  specialization String?
+  id              String  @id
+  role            String // 'DOCTOR' | 'PATIENT'
+  name            String
+  email           String? @unique
+  password        String? // demo store keeps plain passwords; the real platform hashes them
+  phone           String?
+  patientId       String? @unique
+  qualification   String?
+  specialization  String?
   yearsExperience Int?
-  hospital       String?
-  bloodGroup     String?
-  dob            String?
-  city           String?
-  state          String?
-  cardIssued     Boolean @default(false)
+  hospital        String?
+  bloodGroup      String?
+  dob             String?
+  city            String?
+  state           String?
+  // Doctor locator: clinic coordinates + availability flag (doctors only).
+  lat             Float?
+  lng             Float?
+  isAvailable     Boolean @default(true)
+  cardIssued      Boolean @default(false)
 }
 
 model PatientRecord {
@@ -37,10 +41,44 @@ model PatientRecord {
   city         String
   state        String
   doctorName   String
+  doctorId     String? // links the record to the treating doctor (a "session")
   date         String // ISO yyyy-mm-dd, matches the platform API
 
   @@index([patientId])
   @@index([date])
+  @@index([doctorId])
+}
+
+/// A doctor asking a patient for permission to view records when they have
+/// no current treatment session with that patient.
+model AccessRequest {
+  id         Int      @id @default(autoincrement())
+  patientId  String // User.id of the patient
+  doctorId   String // User.id of the doctor
+  doctorName String
+  patientName String
+  status     String // 'PENDING' | 'APPROVED' | 'DENIED'
+  requestedAt String
+  decidedAt   String?
+
+  @@unique([doctorId, patientId])
+  @@index([patientId])
+}
+
+/// Per-vaccine vaccination tracking (incl. outbreak vaccines used in Sudan).
+model Vaccination {
+  id            Int     @id @default(autoincrement())
+  patientId     String // User.id of the patient
+  vaccine       String // e.g. 'Cholera'
+  status        String // 'VACCINATED' | 'PARTIAL' | 'DUE' | 'OVERDUE' | 'NOT_SCHEDULED'
+  dosesReceived Int     @default(0)
+  dosesRequired Int     @default(1)
+  lastDoseDate  String?
+  nextDoseDate  String?
+  notes         String?
+
+  @@unique([patientId, vaccine])
+  @@index([patientId])
 }
 
 model HealthEvent {

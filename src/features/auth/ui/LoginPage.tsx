@@ -18,34 +18,41 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/core/errors/api-error";
+import { useI18n, apiErrorText } from "@/core/i18n";
 import { takeIntended, useAppRouter } from "@/core/router";
-import { loginInputSchema, type LoginInput } from "../api";
 import { useLogin } from "../hooks";
+import { makeLoginSchema, type LoginInput } from "../api";
 
 const DEMO_ACCOUNTS = [
   {
     role: "DOCTOR" as const,
-    label: "Doctor",
+    labelKey: "login.doctorDemo",
     email: "mohamed.alhassan@healthandbeyond.xyz",
     password: "Doctor@123",
   },
   {
+    role: "DOCTOR" as const,
+    labelKey: "login.doctor2Demo",
+    email: "entessar.alnaeem@healthandbeyond.xyz",
+    password: "Doctor@123",
+  },
+  {
     role: "PATIENT" as const,
-    label: "Patient",
+    labelKey: "login.patientDemo",
     email: "ahmed.elsayed@healthandbeyond.xyz",
     password: "Patient@123",
   },
 ];
 
 export default function LoginPage() {
+  const { t } = useI18n();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const { navigate } = useAppRouter();
   const loginMutation = useLogin();
 
   const form = useForm<LoginInput>({
-    resolver: zodResolver(loginInputSchema),
+    resolver: zodResolver(makeLoginSchema(t)),
     defaultValues: { role: "DOCTOR", email: "", password: "" },
   });
   const role = form.watch("role");
@@ -55,16 +62,17 @@ export default function LoginPage() {
     setServerError(null);
     loginMutation.mutate(values, {
       onSuccess: (data) => {
-        toast.success("Welcome back", {
-          description: `Signed in as ${data.user.name} (${data.user.role.toLowerCase()}).`,
+        toast.success(t("login.welcomeToast"), {
+          description: t("login.welcomeDesc", {
+            name: data.user.name,
+            role: t(`roles.${data.user.role.toLowerCase()}`),
+          }),
         });
         navigate(takeIntended() ?? "/dashboard");
       },
       onError: (err) => {
         setServerError(
-          err instanceof ApiError
-            ? err.message
-            : "Unable to sign in right now. Please try again."
+          err ? apiErrorText(err, t) : t("errors.UNKNOWN")
         );
       },
     });
@@ -84,16 +92,16 @@ export default function LoginPage() {
           <HeartPulse className="size-6" aria-hidden />
         </span>
         <div className="leading-tight">
-          <h1 className="text-xl font-semibold">Health &amp; Beyond</h1>
-          <p className="text-sm text-muted-foreground">Sign in to your health dashboard</p>
+          <h1 className="text-xl font-semibold">{t("login.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("login.subtitle")}</p>
         </div>
       </div>
 
       <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
-        {/* Role segmented control (was radio tabs in the app) */}
+        {/* Role segmented control */}
         <fieldset>
-          <legend className="sr-only">Account type</legend>
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1" role="group" aria-label="Account type">
+          <legend className="sr-only">{t("login.accountType")}</legend>
+          <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1" role="group" aria-label={t("login.accountType")}>
             {(["DOCTOR", "PATIENT"] as const).map((r) => {
               const active = role === r;
               return (
@@ -117,7 +125,7 @@ export default function LoginPage() {
                   ) : (
                     <User className="size-4" aria-hidden />
                   )}
-                  {r === "DOCTOR" ? "Doctor" : "Patient"}
+                  {t(`roles.${r.toLowerCase()}`)}
                 </button>
               );
             })}
@@ -126,15 +134,15 @@ export default function LoginPage() {
         </fieldset>
 
         <div className="space-y-2">
-          <Label htmlFor="login-email">Email</Label>
+          <Label htmlFor="login-email">{t("login.email")}</Label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Mail className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               id="login-email"
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
-              className="pl-9"
+              placeholder={t("login.emailPh")}
+              className="ps-9"
               aria-invalid={Boolean(errors.email)}
               {...form.register("email")}
             />
@@ -147,23 +155,23 @@ export default function LoginPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="login-password">Password</Label>
+          <Label htmlFor="login-password">{t("login.password")}</Label>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Lock className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               id="login-password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Your password"
-              className="pl-9 pr-10"
+              placeholder={t("login.passwordPh")}
+              className="ps-9 pe-10"
               aria-invalid={Boolean(errors.password)}
               {...form.register("password")}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={showPassword ? t("login.hide") : t("login.show")}
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
             >
               {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
             </button>
@@ -184,19 +192,17 @@ export default function LoginPage() {
         <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
           {loginMutation.isPending ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Signing in…
+              <Loader2 className="size-4 animate-spin" aria-hidden /> {t("login.submitting")}
             </>
           ) : (
-            "Sign in"
+            t("login.submit")
           )}
         </Button>
       </form>
 
       <div className="mt-6 rounded-xl border bg-muted/40 p-4">
-        <p className="text-xs font-medium">Demo accounts</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          One click fills the form — passwords are case-sensitive.
-        </p>
+        <p className="text-xs font-medium">{t("login.demoTitle")}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t("login.demoHint")}</p>
         <ul className="mt-3 space-y-2">
           {DEMO_ACCOUNTS.map((account) => (
             <li
@@ -205,13 +211,13 @@ export default function LoginPage() {
             >
               <div className="min-w-0">
                 <p className="text-xs font-medium">
-                  {account.label}
-                  <span className="ml-2 font-mono text-[11px] text-muted-foreground">{account.email}</span>
+                  {t(account.labelKey)}
+                  <span className="ms-2 font-mono text-[11px] text-muted-foreground">{account.email}</span>
                 </p>
                 <p className="font-mono text-[11px] text-muted-foreground">{account.password}</p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => fillDemo(account)}>
-                Use
+                {t("login.use")}
               </Button>
             </li>
           ))}

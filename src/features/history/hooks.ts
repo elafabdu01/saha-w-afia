@@ -8,6 +8,16 @@ export function useRecords(patientId?: string) {
   return useQuery({
     queryKey: ["records", patientId ?? "all"],
     queryFn: () => getRecords(patientId),
+    retry: (count, error) => {
+      // Access denials are meaningful responses, not transient failures.
+      if (
+        error instanceof ApiError &&
+        ["ACCESS_REQUEST_REQUIRED", "REQUEST_PENDING", "PATIENT_NOT_FOUND", "FORBIDDEN"].includes(error.code)
+      ) {
+        return false;
+      }
+      return count < 1;
+    },
   });
 }
 

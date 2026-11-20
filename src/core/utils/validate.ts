@@ -4,10 +4,13 @@ export function isValidPatientId(value: string): boolean {
   return PATIENT_ID_PATTERN.test(value.trim());
 }
 
-export function patientIdError(value: string): string | null {
+export type PatientIdErrorKey = "empty" | "digits" | "length";
+
+/** Returns a dict key for records.lookupErr.* — translated at the call site. */
+export function patientIdErrorKey(value: string): PatientIdErrorKey | null {
   const v = value.trim();
-  if (!v) return "Enter a patient ID to look up.";
-  if (!/^\d+$/.test(v)) return "Patient IDs contain digits only.";
-  if (v.length !== 12) return "Patient IDs are exactly 12 digits.";
+  if (!v) return "empty";
+  if (!/^\d+$/.test(v)) return "digits";
+  if (v.length !== 12) return "length";
   return null;
 }

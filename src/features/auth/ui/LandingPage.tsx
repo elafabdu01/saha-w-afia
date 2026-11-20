@@ -2,117 +2,247 @@
 
 import {
   ArrowRight,
+  FolderLock,
   HeartPulse,
+  Languages,
+  MapPinned,
+  QrCode,
   ShieldCheck,
   Stethoscope,
+  Syringe,
   User,
+  Megaphone,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useAppRouter } from "@/core/router";
+import { useI18n } from "@/core/i18n";
 
 /** Full-bleed marketing page for signed-out visitors (route "/", fullBleed). */
 export default function LandingPage() {
   const { navigate } = useAppRouter();
+  const { t, lang, setLang } = useI18n();
+
+  const stats = [
+    { value: "125+", label: t("landing.statPatients") },
+    { value: "10", label: t("landing.statDoctors") },
+    { value: "270+", label: t("landing.statRecords") },
+    { value: "18", label: t("landing.statStates") },
+  ];
+
+  const features = [
+    { icon: User, title: t("landing.f1t"), body: t("landing.f1d") },
+    { icon: Stethoscope, title: t("landing.f2t"), body: t("landing.f2d") },
+    { icon: ShieldCheck, title: t("landing.f3t"), body: t("landing.f3d") },
+    { icon: MapPinned, title: t("landing.f4t"), body: t("landing.f4d") },
+    { icon: Syringe, title: t("landing.f5t"), body: t("landing.f5d") },
+    { icon: Megaphone, title: t("landing.f6t"), body: t("landing.f6d") },
+  ];
+
+  const steps = [
+    { n: 1, title: t("landing.how1t"), body: t("landing.how1d") },
+    { n: 2, title: t("landing.how2t"), body: t("landing.how2d") },
+    { n: 3, title: t("landing.how3t"), body: t("landing.how3d") },
+  ];
+
   return (
-    <div className="bg-brand-gradient min-h-svh text-white">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <div className="bg-brand-gradient relative min-h-svh overflow-hidden text-white">
+      {/* decorative glow layers */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute -top-24 start-1/4 size-[420px] rounded-full bg-white/10 blur-3xl" />
+        <div className="absolute bottom-0 end-0 size-[520px] rounded-full bg-black/10 blur-3xl" />
+        <div className="absolute top-1/3 end-1/4 size-[260px] rounded-full bg-white/5 blur-2xl" />
+      </div>
+
+      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
           <span className="flex size-9 items-center justify-center rounded-xl bg-white/15">
             <HeartPulse className="size-5" aria-hidden />
           </span>
-          <span className="text-lg font-semibold">Health &amp; Beyond</span>
+          <span className="text-lg font-semibold">{t("common.appName")}</span>
         </div>
-        <Button
-          variant="ghost"
-          className="text-white hover:bg-white/10 hover:text-white"
-          onClick={() => navigate("/login")}
-        >
-          Sign in
-        </Button>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-6 pt-16 pb-24 text-center">
-        <p className="inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-medium tracking-wide">
-          Web edition · Sudan
-        </p>
-        <h1 className="mt-6 text-4xl font-semibold leading-tight sm:text-5xl">
-          Your health, beyond the clinic visit.
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-base text-white/85">
-          Track medical records, find health events near you and stay on top of
-          appointments — all in one secure place.
-        </p>
-
-        <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <div className="flex items-center gap-2">
           <Button
-            size="lg"
-            className="w-full sm:w-auto"
-            onClick={() => navigate("/register")}
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 text-white hover:bg-white/10 hover:text-white"
+            onClick={() => setLang(lang === "en" ? "ar" : "en")}
+            aria-label={t("nav.language")}
           >
-            Create your account <ArrowRight className="size-4" aria-hidden />
+            <Languages className="size-4" aria-hidden />
+            {lang === "en" ? "العربية" : "English"}
           </Button>
           <Button
-            size="lg"
-            variant="outline"
-            className="w-full border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+            variant="ghost"
+            className="text-white hover:bg-white/10 hover:text-white"
             onClick={() => navigate("/login")}
           >
-            I already have an account
+            {t("landing.signIn")}
           </Button>
         </div>
+      </header>
 
-        <div className="mt-16 grid grid-cols-1 gap-4 text-left sm:grid-cols-3">
-          <Feature
-            icon={<User className="size-5" aria-hidden />}
-            title="For patients"
-            body="View your history, blood group and upcoming appointments any time."
-          />
-          <Feature
-            icon={<Stethoscope className="size-5" aria-hidden />}
-            title="For doctors"
-            body="Add records, scan patient QR cards and browse disease trends by city."
-          />
-          <Feature
-            icon={<ShieldCheck className="size-5" aria-hidden />}
-            title="Private by default"
-            body="Your data stays on your own device in this demo edition."
-          />
-        </div>
+      <main className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
+        {/* Hero */}
+        <section className="pt-14 text-center sm:pt-20">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide backdrop-blur">
+              <span className="size-1.5 rounded-full bg-emerald-300" aria-hidden />
+              {t("landing.badge")}
+            </p>
+            <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-tight text-balance sm:text-5xl">
+              {t("landing.headline")}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base text-white/85 sm:text-lg">
+              {t("landing.sub")}
+            </p>
+
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button
+                size="lg"
+                className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
+                onClick={() => navigate("/register")}
+              >
+                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+                onClick={() => navigate("/login")}
+              >
+                {t("landing.ctaHave")}
+              </Button>
+            </div>
+          </motion.div>
+
+          {/* stats strip */}
+          <motion.dl
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4"
+          >
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="rounded-2xl border border-white/15 bg-white/10 px-4 py-5 backdrop-blur"
+              >
+                <dt className="order-2 mt-1 block text-xs text-white/75">{s.label}</dt>
+                <dd className="order-1 text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</dd>
+              </div>
+            ))}
+          </motion.dl>
+        </section>
+
+        {/* Features */}
+        <section className="mt-24" aria-labelledby="features-heading">
+          <div className="text-center">
+            <h2 id="features-heading" className="text-2xl font-semibold sm:text-3xl">
+              {t("landing.featuresTitle")}
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">{t("landing.featuresSub")}</p>
+          </div>
+          <div className="mt-10 grid grid-cols-1 gap-4 text-start sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f, i) => (
+              <motion.div
+                key={f.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.05 }}
+                className="group rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur transition-colors hover:bg-white/10"
+              >
+                <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 transition-transform group-hover:scale-105">
+                  <f.icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-3 text-sm font-semibold">{f.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-white/80">{f.body}</p>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="mt-24" aria-labelledby="how-heading">
+          <h2 id="how-heading" className="text-center text-2xl font-semibold sm:text-3xl">
+            {t("landing.howTitle")}
+          </h2>
+          <ol className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+            {steps.map((s, i) => (
+              <motion.li
+                key={s.n}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="relative rounded-2xl border border-white/15 bg-white/5 p-5"
+              >
+                <span className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold tabular-nums">
+                  {s.n}
+                </span>
+                <h3 className="mt-3 text-sm font-semibold">{s.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-white/80">{s.body}</p>
+              </motion.li>
+            ))}
+          </ol>
+        </section>
+
+        {/* CTA band */}
+        <section className="mt-24">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.45 }}
+            className="rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur sm:p-12"
+          >
+            <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white/15">
+              <QrCode className="size-6" aria-hidden />
+            </span>
+            <h2 className="mt-4 text-2xl font-semibold text-balance sm:text-3xl">
+              {t("landing.headline")}
+            </h2>
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button
+                size="lg"
+                className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
+                onClick={() => navigate("/register")}
+              >
+                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+                onClick={() => navigate("/login")}
+              >
+                <FolderLock className="size-4" aria-hidden /> {t("landing.ctaHave")}
+              </Button>
+            </div>
+          </motion.div>
+        </section>
       </main>
 
-      <footer className="mx-auto max-w-6xl px-6 pb-8">
-        <p className="mt-auto border-t border-white/15 pt-6 text-center text-xs text-white/70">
-          Health &amp; Beyond · responsive web edition of the Flutter app ·{" "}
-          <button
-            type="button"
-            className="underline underline-offset-2 hover:text-white"
-            onClick={() => navigate("/register")}
-          >
-            Create an account
-          </button>{" "}
-          to get started
-        </p>
+      <footer className="relative z-10 border-t border-white/15">
+        <div className="mx-auto max-w-6xl px-6 py-8">
+          <p className="text-center text-xs text-white/70">
+            {t("landing.footerNote")}{" "}
+            <button
+              type="button"
+              className="underline underline-offset-2 hover:text-white"
+              onClick={() => navigate("/register")}
+            >
+              {t("landing.footerLink")}
+            </button>{" "}
+            {t("landing.footerLink2")}
+          </p>
+        </div>
       </footer>
-    </div>
-  );
-}
-
-function Feature({
-  icon,
-  title,
-  body,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-white/15">
-        {icon}
-      </span>
-      <h3 className="mt-3 text-sm font-semibold">{title}</h3>
-      <p className="mt-1 text-sm text-white/80">{body}</p>
     </div>
   );
 }

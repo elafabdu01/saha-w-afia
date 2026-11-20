@@ -2,13 +2,16 @@
 
 import { z } from "zod";
 import { api } from "@/core/api/http";
+import type { TFn } from "@/core/i18n";
 
-export const loginInputSchema = z.object({
-  role: z.enum(["DOCTOR", "PATIENT"]),
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-export type LoginInput = z.infer<typeof loginInputSchema>;
+/** Login validation with localized messages. */
+export const makeLoginSchema = (t: TFn) =>
+  z.object({
+    role: z.enum(["DOCTOR", "PATIENT"]),
+    email: z.email(t("register.vEmail")),
+    password: z.string().min(6, t("register.vPassword")),
+  });
+export type LoginInput = z.infer<ReturnType<typeof makeLoginSchema>>;
 
 export const sessionSchema = z.object({
   token: z.string(),
@@ -30,32 +33,35 @@ export function login(input: LoginInput) {
 
 const BLOOD_GROUPS = ["A+","A-","B+","B-","AB+","AB-","O+","O-"] as const;
 
-const sharedFields = {
-  name: z.string().trim().min(3, "Name must be at least 3 characters").max(80),
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  phone: z.string().trim().min(6, "Phone number is required"),
-  city: z.string().trim().min(2, "City is required"),
+/** Registration validation with localized messages. */
+export const makeRegisterSchema = (t: TFn) => {
+  const sharedFields = {
+    name: z.string().trim().min(3, t("register.vNameMin")).max(80),
+    email: z.email(t("register.vEmail")),
+    password: z.string().min(8, t("register.vPassword")),
+    phone: z.string().trim().min(6, t("register.vPhone")),
+    city: z.string().trim().min(2, t("register.vCity")),
+  };
+  return z.discriminatedUnion("role", [
+    z.object({
+      ...sharedFields,
+      role: z.literal("DOCTOR"),
+      state: z.string().trim().min(2, t("register.vState")),
+      qualification: z.string().trim().min(2, t("register.vQualification")).max(80),
+      specialization: z.string().trim().min(2, t("register.vSpecialization")).max(60),
+      hospital: z.string().trim().min(2, t("register.vHospital")).max(80),
+      yearsExperience: z.coerce.number().int(t("register.vYears")).min(0).max(70),
+    }),
+    z.object({
+      ...sharedFields,
+      role: z.literal("PATIENT"),
+      state: z.string().trim().min(2, t("register.vState")),
+      bloodGroup: z.enum(BLOOD_GROUPS, { message: t("register.vBlood") }),
+      dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("register.vDob")),
+    }),
+  ]);
 };
-
-export const registerInputSchema = z.discriminatedUnion("role", [
-  z.object({
-    ...sharedFields,
-    role: z.literal("DOCTOR"),
-    qualification: z.string().trim().min(2, "Qualification is required").max(80),
-    specialization: z.string().trim().min(2, "Specialization is required").max(60),
-    hospital: z.string().trim().min(2, "Hospital/clinic is required").max(80),
-    yearsExperience: z.coerce.number().int("Years must be a number").min(0).max(70),
-  }),
-  z.object({
-    ...sharedFields,
-    role: z.literal("PATIENT"),
-    state: z.string().trim().min(2, "State is required"),
-    bloodGroup: z.enum(BLOOD_GROUPS, { message: "Select a blood group" }),
-    dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
-  }),
-]);
-export type RegisterInput = z.infer<typeof registerInputSchema>;
+export type RegisterInput = z.input<ReturnType<typeof makeRegisterSchema>>;
 
 export function register(input: RegisterInput) {
   return api<LoginResponse>("/auth/register", {

@@ -31,21 +31,25 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/core/errors/api-error";
+import { useI18n, apiErrorText } from "@/core/i18n";
+import { useLocalNames } from "@/core/i18n";
 import { takeIntended, useAppRouter } from "@/core/router";
-import { registerInputSchema, type RegisterInput } from "../api";
+import { makeRegisterSchema, type RegisterInput } from "../api";
 import { useRegister } from "../hooks";
+import { STATES, CITIES, CITY_TO_STATE } from "@/features/add-record/api";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
 export default function RegisterPage() {
+  const { t } = useI18n();
+  const { state: stateName } = useLocalNames();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const { navigate } = useAppRouter();
   const registerMutation = useRegister();
 
   const form = useForm<RegisterInput>({
-    resolver: zodResolver(registerInputSchema),
+    resolver: zodResolver(makeRegisterSchema(t)),
     defaultValues: {
       role: "PATIENT",
       name: "",
@@ -69,17 +73,16 @@ export default function RegisterPage() {
     setServerError(null);
     registerMutation.mutate(values, {
       onSuccess: (data) => {
-        toast.success("Account created", {
-          description: `Welcome, ${data.user.name} (${data.user.role.toLowerCase()}).`,
+        toast.success(t("register.createdToast"), {
+          description: t("register.createdDesc", {
+            name: data.user.name,
+            role: t(`roles.${data.user.role.toLowerCase()}`),
+          }),
         });
         navigate(takeIntended() ?? "/dashboard");
       },
       onError: (err) => {
-        setServerError(
-          err instanceof ApiError
-            ? err.message
-            : "Unable to create the account right now. Please try again."
-        );
+        setServerError(err ? apiErrorText(err, t) : t("errors.UNKNOWN"));
       },
     });
   });
@@ -91,21 +94,19 @@ export default function RegisterPage() {
           <HeartPulse className="size-6" aria-hidden />
         </span>
         <div className="leading-tight">
-          <h1 className="text-xl font-semibold">Create your account</h1>
-          <p className="text-sm text-muted-foreground">
-            Join Health &amp; Beyond in under a minute
-          </p>
+          <h1 className="text-xl font-semibold">{t("register.title")}</h1>
+          <p className="text-sm text-muted-foreground">{t("register.subtitle")}</p>
         </div>
       </div>
 
       <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
         {/* Role segmented control */}
         <fieldset>
-          <legend className="sr-only">Account type</legend>
+          <legend className="sr-only">{t("register.accountType")}</legend>
           <div
             className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1"
             role="group"
-            aria-label="Account type"
+            aria-label={t("register.accountType")}
           >
             {(["PATIENT", "DOCTOR"] as const).map((r) => {
               const active = role === r;
@@ -130,23 +131,23 @@ export default function RegisterPage() {
                   ) : (
                     <User className="size-4" aria-hidden />
                   )}
-                  {r === "DOCTOR" ? "Doctor" : "Patient"}
+                  {t(`roles.${r.toLowerCase()}`)}
                 </button>
               );
             })}
           </div>
         </fieldset>
 
-        <Field label="Full name" error={errors.name?.message as string | undefined}>
+        <Field label={t("register.fullName")} error={errors.name?.message as string | undefined}>
           <div className="relative">
             <User
-              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
-              className="pl-9"
+              className="ps-9"
               autoComplete="name"
-              placeholder="Fatma Hassan Adam"
+              placeholder={t("register.fullNamePh")}
               aria-invalid={Boolean(errors.name)}
               {...form.register("name")}
             />
@@ -154,31 +155,31 @@ export default function RegisterPage() {
         </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Email" error={errors.email?.message as string | undefined}>
+          <Field label={t("register.email")} error={errors.email?.message as string | undefined}>
             <div className="relative">
               <Mail
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
               />
               <Input
                 type="email"
-                className="pl-9"
+                className="ps-9"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={t("login.emailPh")}
                 aria-invalid={Boolean(errors.email)}
                 {...form.register("email")}
               />
             </div>
           </Field>
-          <Field label="Phone" error={errors.phone?.message as string | undefined}>
+          <Field label={t("register.phone")} error={errors.phone?.message as string | undefined}>
             <div className="relative">
               <Phone
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
               />
               <Input
                 type="tel"
-                className="pl-9"
+                className="ps-9"
                 autoComplete="tel"
                 placeholder="+249 91 234 5678"
                 aria-invalid={Boolean(errors.phone)}
@@ -188,25 +189,25 @@ export default function RegisterPage() {
           </Field>
         </div>
 
-        <Field label="Password" error={errors.password?.message as string | undefined}>
+        <Field label={t("register.password")} error={errors.password?.message as string | undefined}>
           <div className="relative">
             <Lock
-              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
               type={showPassword ? "text" : "password"}
-              className="pl-9 pr-10"
+              className="ps-9 pe-10"
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("register.passwordPh")}
               aria-invalid={Boolean(errors.password)}
               {...form.register("password")}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={showPassword ? t("register.hide") : t("register.show")}
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
             >
               {showPassword ? (
                 <EyeOff className="size-4" aria-hidden />
@@ -220,38 +221,38 @@ export default function RegisterPage() {
         {role === "DOCTOR" ? (
           <div className="space-y-4 rounded-xl border bg-muted/30 p-4">
             <Field
-              label="Qualification"
+              label={t("register.qualification")}
               error={errors.qualification?.message as string | undefined}
             >
               <Input
-                placeholder="MBBS, MD (Internal Medicine)"
+                placeholder={t("register.qualificationPh")}
                 aria-invalid={Boolean(errors.qualification)}
                 {...form.register("qualification")}
               />
             </Field>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
-                label="Specialization"
+                label={t("register.specialization")}
                 error={errors.specialization?.message as string | undefined}
               >
                 <Input
-                  placeholder="Internal Medicine"
+                  placeholder={t("register.specializationPh")}
                   aria-invalid={Boolean(errors.specialization)}
                   {...form.register("specialization")}
                 />
               </Field>
               <Field
-                label="Hospital / Clinic"
+                label={t("register.hospital")}
                 error={errors.hospital?.message as string | undefined}
               >
                 <div className="relative">
                   <Building2
-                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                   />
                   <Input
-                    className="pl-9"
-                    placeholder="Khartoum Teaching Hospital"
+                    className="ps-9"
+                    placeholder={t("register.hospitalPh")}
                     aria-invalid={Boolean(errors.hospital)}
                     {...form.register("hospital")}
                   />
@@ -259,7 +260,7 @@ export default function RegisterPage() {
               </Field>
             </div>
             <Field
-              label="Years of experience"
+              label={t("register.years")}
               error={errors.yearsExperience?.message as string | undefined}
             >
               <Input
@@ -276,12 +277,12 @@ export default function RegisterPage() {
           <div className="space-y-4 rounded-xl border bg-muted/30 p-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field
-                label="Blood group"
+                label={t("register.bloodGroup")}
                 error={errors.bloodGroup?.message as string | undefined}
               >
                 <div className="relative">
                   <Droplets
-                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                   />
                   <Select
@@ -292,8 +293,8 @@ export default function RegisterPage() {
                       })
                     }
                   >
-                    <SelectTrigger className="pl-9">
-                      <SelectValue placeholder="Select" />
+                    <SelectTrigger className="ps-9">
+                      <SelectValue placeholder={t("common.view")} />
                     </SelectTrigger>
                     <SelectContent>
                       {BLOOD_GROUPS.map((g) => (
@@ -305,15 +306,15 @@ export default function RegisterPage() {
                   </Select>
                 </div>
               </Field>
-              <Field label="Date of birth" error={errors.dob?.message as string | undefined}>
+              <Field label={t("register.dob")} error={errors.dob?.message as string | undefined}>
                 <div className="relative">
                   <CalendarDays
-                    className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                   />
                   <Input
                     type="date"
-                    className="pl-9"
+                    className="ps-9"
                     aria-invalid={Boolean(errors.dob)}
                     {...form.register("dob")}
                   />
@@ -324,29 +325,45 @@ export default function RegisterPage() {
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="City" error={errors.city?.message as string | undefined}>
-            <div className="relative">
-              <MapPin
-                className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                className="pl-9"
-                placeholder="Khartoum"
-                aria-invalid={Boolean(errors.city)}
-                {...form.register("city")}
-              />
-            </div>
+          <Field label={t("register.city")} error={errors.city?.message as string | undefined}>
+            <Select
+              value={form.watch("city")}
+              onValueChange={(v) => {
+                form.setValue("city", v, { shouldValidate: true });
+                // keep the state consistent with the chosen city
+                const st = CITY_TO_STATE[v];
+                if (st) form.setValue("state", st, { shouldValidate: true });
+              }}
+            >
+              <SelectTrigger className="w-full" aria-label={t("register.city")}>
+                <SelectValue placeholder={t("addRecord.cityPh")} />
+              </SelectTrigger>
+              <SelectContent className="max-h-64">
+                {CITIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {stateName(c)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
-          {role === "PATIENT" && (
-            <Field label="State" error={errors.state?.message as string | undefined}>
-              <Input
-                placeholder="Khartoum"
-                aria-invalid={Boolean(errors.state)}
-                {...form.register("state")}
-              />
-            </Field>
-          )}
+          <Field label={t("register.state")} error={errors.state?.message as string | undefined}>
+            <Select
+              value={form.watch("state")}
+              onValueChange={(v) => form.setValue("state", v, { shouldValidate: true })}
+            >
+              <SelectTrigger className="w-full" aria-label={t("register.state")}>
+                <SelectValue placeholder={t("register.statePh")} />
+              </SelectTrigger>
+              <SelectContent className="max-h-64">
+                {STATES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {stateName(s)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
         </div>
 
         {serverError ? (
@@ -361,24 +378,24 @@ export default function RegisterPage() {
         <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
           {registerMutation.isPending ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden /> Creating account…
+              <Loader2 className="size-4 animate-spin" aria-hidden /> {t("register.submitting")}
             </>
           ) : (
             <>
-              Create account <ArrowRight className="size-4" aria-hidden />
+              {t("register.submit")} <ArrowRight className="size-4" aria-hidden />
             </>
           )}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Already have an account?{" "}
+        {t("register.haveAccount")}{" "}
         <button
           type="button"
           className="font-medium text-foreground underline-offset-2 hover:underline"
           onClick={() => navigate("/login")}
         >
-          Sign in
+          {t("common.signIn")}
         </button>
       </p>
     </div>

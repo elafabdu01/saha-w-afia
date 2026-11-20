@@ -12,6 +12,8 @@ import ProfilePage from "@/features/profile/ui/ProfilePage";
 import NotificationsPage from "@/features/notifications/ui/NotificationsPage";
 import ScanPage from "@/features/scan/ui/ScanPage";
 import EventDetailPage from "@/features/events/ui/EventDetailPage";
+import CampaignsPage from "@/features/campaigns/ui/CampaignsPage";
+import DoctorsPage from "@/features/doctors/ui/DoctorsPage";
 
 export interface AppRoute {
   path: string;
@@ -23,6 +25,11 @@ export interface AppRoute {
   /** Render full-screen without the AuthLayout wrapper. */
   fullBleed?: boolean;
   element: ReactNode;
+}
+
+export interface RouteMatch {
+  route: AppRoute;
+  params: Record<string, string>;
 }
 
 /**
@@ -38,12 +45,9 @@ export const ROUTES: AppRoute[] = [
   { path: "/records", title: "Patient Records", element: <RecordsPage /> },
   { path: "/records/:patientId", title: "Patient Records", element: <RecordsPage /> },
   { path: "/scan", title: "Scan Patient QR", roles: ["DOCTOR"], element: <ScanPage /> },
+  { path: "/campaigns", title: "Awareness Campaigns", element: <CampaignsPage /> },
+  { path: "/doctors", title: "Doctors Nearby", element: <DoctorsPage /> },
   { path: "/notifications", title: "Notifications", element: <NotificationsPage /> },
   { path: "/events/:id", title: "Health Event", element: <EventDetailPage /> },
   { path: "/profile", title: "My Profile", element: <ProfilePage /> },
 ];
-
-export interface RouteMatch {
-  route: AppRoute;
-  params: Record<string, string>;
-}

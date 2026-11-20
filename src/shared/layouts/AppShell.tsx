@@ -28,27 +28,34 @@ import {
   FilePlus2,
   FileText,
   HeartPulse,
+  Languages,
   Laptop,
   LayoutDashboard,
   LogOut,
+  MapPinned,
+  Megaphone,
   Menu,
   Moon,
   ScanLine,
   Sun,
   User,
+  UserCheck,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/core/store/auth";
 import { useNotificationsStore } from "@/core/store/notifications";
 import { useNotifications } from "@/features/notifications/hooks";
-import { useAppRouter, routeTitle } from "@/core/router";
+import { useAccessRequests } from "@/features/requests/hooks";
+import { useAppRouter } from "@/core/router";
 import { initials, roleLabel } from "@/core/utils/format";
+import { useI18n } from "@/core/i18n";
 
 interface NavItem {
   to: string;
-  label: string;
+  labelKey: string;
   icon: LucideIcon;
+  badgeKind?: "notifications" | "requests";
 }
 
 function isActive(path: string, to: string): boolean {
@@ -60,38 +67,63 @@ function isActive(path: string, to: string): boolean {
 function useNavItems(): NavItem[] {
   const role = useAuthStore((s) => s.user?.role);
   const items: NavItem[] = [
-    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/records", label: role === "PATIENT" ? "My Records" : "Patient Records", icon: FileText },
+    { to: "/dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
+    {
+      to: "/records",
+      labelKey: role === "PATIENT" ? "nav.myRecords" : "nav.patientRecords",
+      icon: FileText,
+    },
   ];
   if (role === "DOCTOR") {
-    items.push({ to: "/records/new", label: "Add Record", icon: FilePlus2 });
-    items.push({ to: "/scan", label: "Scan QR", icon: ScanLine });
+    items.push({ to: "/records/new", labelKey: "nav.addRecord", icon: FilePlus2 });
+    items.push({ to: "/scan", labelKey: "nav.scanQr", icon: ScanLine });
   }
-  items.push({ to: "/notifications", label: "Notifications", icon: Bell });
-  items.push({ to: "/profile", label: "Profile", icon: User });
+  items.push({ to: "/doctors", labelKey: "nav.doctorsNearby", icon: MapPinned });
+  items.push({ to: "/campaigns", labelKey: "nav.awareness", icon: Megaphone });
+  items.push({
+    to: "/notifications",
+    labelKey: "nav.notifications",
+    icon: Bell,
+    badgeKind: "notifications",
+  });
+  if (role === "PATIENT") {
+    items.push({ to: "/notifications?tab=requests", labelKey: "notifications.tabRequests", icon: UserCheck, badgeKind: "requests" });
+  }
+  items.push({ to: "/profile", labelKey: "nav.profile", icon: User });
   return items;
 }
 
 function Brand() {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-3">
       <span className="flex size-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm">
         <HeartPulse className="size-5" aria-hidden />
       </span>
       <div className="leading-tight">
-        <p className="text-sm font-semibold">Health &amp; Beyond</p>
-        <p className="text-[11px] text-muted-foreground">Web Edition</p>
+        <p className="text-sm font-semibold">{t("common.appName")}</p>
+        <p className="text-[11px] text-muted-foreground">{t("common.tagline")}</p>
       </div>
     </div>
   );
 }
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
+  const { t } = useI18n();
   const unread = useNotificationsStore((s) => s.unread);
-  const showBadge = item.to === "/notifications" && unread > 0;
+  const requests = useAccessRequests();
+  const role = useAuthStore((s) => s.user?.role);
+  const pendingRequests =
+    role === "PATIENT"
+      ? (requests.data?.items ?? []).filter((r) => r.status === "PENDING" && r.mine === "incoming").length
+      : 0;
+  const badgeCount =
+    item.badgeKind === "notifications" ? unread : item.badgeKind === "requests" ? pendingRequests : 0;
+  const showBadge = Boolean(item.badgeKind) && badgeCount > 0;
+  const href = item.to.includes("?") ? `#${item.to}` : `#${item.to}`;
   return (
     <a
-      href={`#${item.to}`}
+      href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
@@ -102,10 +134,10 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
       )}
     >
       <item.icon className="size-[18px] shrink-0" aria-hidden />
-      <span className="flex-1">{item.label}</span>
+      <span className="flex-1">{t(item.labelKey)}</span>
       {showBadge && (
-        <Badge className="h-5 min-w-5 rounded-full px-1.5 tabular-nums" aria-label={`${unread} unread`}>
-          {unread}
+        <Badge className="h-5 min-w-5 rounded-full px-1.5 tabular-nums" aria-label={`${badgeCount}`}>
+          {badgeCount}
         </Badge>
       )}
     </a>
@@ -113,6 +145,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 }
 
 function UserCard() {
+  const { t } = useI18n();
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const { navigate } = useAppRouter();
@@ -127,15 +160,17 @@ function UserCard() {
         </Avatar>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{user.name}</p>
-          <p className="text-xs text-muted-foreground">{roleLabel(user.role)} account</p>
+          <p className="text-xs text-muted-foreground">
+            {t("nav.account", { role: roleLabel(user.role) })}
+          </p>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Sign out"
+          aria-label={t("common.signOut")}
           onClick={() => {
             signOut();
-            toast.success("Signed out", { description: "See you at the next check-up." });
+            toast.success(t("common.signOut"), { description: t("common.signedOutDesc") });
             navigate("/login");
           }}
         >
@@ -147,24 +182,46 @@ function UserCard() {
 }
 
 function ThemeToggle() {
+  const { t } = useI18n();
   const { setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Change theme">
+        <Button variant="ghost" size="icon" aria-label={t("nav.changeTheme")}>
           <Sun className="size-[18px] dark:hidden" aria-hidden />
           <Moon className="hidden size-[18px] dark:block" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          <Sun className="size-4" aria-hidden /> Light
+          <Sun className="size-4" aria-hidden /> {t("nav.light")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          <Moon className="size-4" aria-hidden /> Dark
+          <Moon className="size-4" aria-hidden /> {t("nav.dark")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          <Laptop className="size-4" aria-hidden /> System
+          <Laptop className="size-4" aria-hidden /> {t("nav.system")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function LangToggle() {
+  const { t, lang, setLang } = useI18n();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={t("nav.language")}>
+          <Languages className="size-[18px]" aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setLang("en")} className={cn(lang === "en" && "font-semibold text-primary")}>
+          English
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setLang("ar")} className={cn(lang === "ar" && "font-semibold text-primary")}>
+          العربية
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -172,16 +229,17 @@ function ThemeToggle() {
 }
 
 function BellLink() {
+  const { t } = useI18n();
   const unread = useNotificationsStore((s) => s.unread);
   return (
     <a
       href="#/notifications"
-      aria-label={unread > 0 ? `Notifications (${unread} unread)` : "Notifications"}
+      aria-label={unread > 0 ? `${t("nav.notifications")} (${unread})` : t("nav.notifications")}
       className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
     >
       <Bell className="size-[18px]" aria-hidden />
       {unread > 0 && (
-        <span className="absolute right-0 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
+        <span className="absolute end-0 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
           {unread}
         </span>
       )}
@@ -189,25 +247,46 @@ function BellLink() {
   );
 }
 
+/** Localized page title for the top bar. */
+function useHeaderTitle(path: string): string {
+  const { t } = useI18n();
+  const role = useAuthStore((s) => s.user?.role);
+  if (path.startsWith("/events/")) return t("events.detail");
+  if (path === "/records/new") return t("nav.addRecord");
+  if (path.startsWith("/records/")) return t("nav.patientRecords");
+  if (path === "/records") return role === "PATIENT" ? t("nav.myRecords") : t("nav.patientRecords");
+  const map: Record<string, string> = {
+    "/dashboard": t("nav.dashboard"),
+    "/scan": t("nav.scanQr"),
+    "/campaigns": t("nav.awareness"),
+    "/doctors": t("nav.doctorsNearby"),
+    "/notifications": t("nav.notifications"),
+    "/profile": t("nav.profile"),
+  };
+  return map[path] ?? t("common.appName");
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { path } = useAppRouter();
+  const { t } = useI18n();
   const user = useAuthStore((s) => s.user);
   const items = useNavItems();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Keeps the notifications cache warm and the badge fresh while signed in.
   useNotifications();
+  useAccessRequests();
 
-  const title = routeTitle(path);
+  const title = useHeaderTitle(path);
 
   return (
     <div className="flex min-h-svh w-full bg-background">
       <button
         type="button"
         onClick={() => document.getElementById("main-content")?.scrollIntoView()}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
       >
-        Skip to content
+        {t("nav.skipToContent")}
       </button>
 
       {/* Desktop sidebar */}
@@ -215,9 +294,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex h-16 items-center border-b px-5">
           <Brand />
         </div>
-        <nav aria-label="Primary" className="scrollbar-slim flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav aria-label={t("nav.primaryNav")} className="scrollbar-slim flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {items.map((item) => (
-            <NavLink key={item.to} item={item} active={isActive(path, item.to)} onNavigate={() => {}} />
+            <NavLink
+              key={item.to}
+              item={item}
+              active={isActive(path, item.to.split("?")[0])}
+              onNavigate={() => {}}
+            />
           ))}
         </nav>
         <UserCard />
@@ -227,24 +311,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur lg:px-6">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("nav.openNav")}>
                 <Menu className="size-5" aria-hidden />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 gap-0 bg-sidebar p-0">
-              <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+              <SheetTitle className="sr-only">{t("nav.openNav")}</SheetTitle>
               <SheetDescription className="sr-only">
-                Primary navigation for the Health &amp; Beyond web app.
+                {t("common.appName")}
               </SheetDescription>
               <div className="flex h-16 items-center border-b px-5">
                 <Brand />
               </div>
-              <nav aria-label="Primary mobile" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+              <nav aria-label={t("nav.primaryNav")} className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                 {items.map((item) => (
                   <NavLink
                     key={item.to}
                     item={item}
-                    active={isActive(path, item.to)}
+                    active={isActive(path, item.to.split("?")[0])}
                     onNavigate={() => setDrawerOpen(false)}
                   />
                 ))}
@@ -253,15 +337,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             </SheetContent>
           </Sheet>
 
-          <span className="text-sm font-semibold lg:hidden">Health &amp; Beyond</span>
+          <span className="text-sm font-semibold lg:hidden">{t("common.appName")}</span>
           <h1 className="hidden text-lg font-semibold tracking-tight lg:block">{title}</h1>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             <BellLink />
+            <LangToggle />
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Account menu" className="rounded-full">
+                <Button variant="ghost" size="icon" aria-label={t("nav.accountMenu")} className="rounded-full">
                   <Avatar className="size-8 border">
                     <AvatarFallback className="bg-brand-gradient text-[11px] font-semibold text-white">
                       {user ? initials(user.name) : "HB"}
@@ -272,23 +357,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               <DropdownMenuContent align="end" className="w-52">
                 <div className="px-2 py-1.5">
                   <p className="truncate text-sm font-medium">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground">{user ? roleLabel(user.role) : ""} account</p>
+                  <p className="text-xs text-muted-foreground">
+                    {user ? roleLabel(user.role) : ""}
+                  </p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <a href="#/profile">
-                    <User className="size-4" aria-hidden /> Profile
+                    <User className="size-4" aria-hidden /> {t("nav.profile")}
                   </a>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => {
                     useAuthStore.getState().signOut();
-                    toast.success("Signed out", { description: "See you at the next check-up." });
+                    toast.success(t("common.signOut"), { description: t("common.signedOutDesc") });
                     window.location.hash = "#/login";
                   }}
                 >
-                  <LogOut className="size-4" aria-hidden /> Sign out
+                  <LogOut className="size-4" aria-hidden /> {t("common.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

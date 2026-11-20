@@ -7,7 +7,7 @@ export const notificationSchema = z.object({
   id: z.number().int(),
   title: z.string(),
   body: z.string(),
-  type: z.enum(["appointment", "record", "event", "system"]),
+  type: z.enum(["appointment", "record", "event", "system", "request"]),
   date: z.string(),
   read: z.boolean(),
 });

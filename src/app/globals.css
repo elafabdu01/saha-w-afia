@@ -147,3 +147,24 @@
     border-radius: 9999px;
   }
 }
+
+/* ---------- Arabic (RTL) typography ---------- */
+/* Bundled Noto Sans Arabic variable font — works fully offline. */
+@font-face {
+  font-family: "Noto Sans Arabic";
+  src: url("/fonts/noto-arabic-var.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[lang="ar"] body {
+  --font-geist-sans: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  letter-spacing: 0 !important;
+}
+html[lang="ar"] .font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  direction: ltr;
+  unicode-bidi: embed;
+}

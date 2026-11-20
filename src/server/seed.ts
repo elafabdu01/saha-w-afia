@@ -1,20 +1,31 @@
 /**
  * Seed data for the Health & Beyond platform stand-in.
- * Mirrors the original Flutter app's backend (2021-era college project:
- * doctors, patients with 12-digit health-card IDs, medical records,
- * health events and notifications).
+ * Original demo accounts + 119 users generated from the uploaded list
+ * (113 patients with full records, 6 doctors), vaccination tracking,
+ * access-control demo requests and notifications.
  */
 import { db } from "@/lib/db";
 import { hashPassword } from "@/server/password";
+import {
+  GEN_USERS,
+  GEN_RECORDS,
+  GEN_VACCINATIONS,
+  GEN_ACCESS_REQUESTS,
+  GEN_NOTIFICATIONS,
+  PASSWORD_HASH_DOCTOR,
+  PASSWORD_HASH_PATIENT,
+} from "./seed-data.generated";
 
 type SeedDoctor = {
   id: string; name: string; email: string; password: string; phone: string;
-  qualification: string; specialization: string; years: number; hospital: string; city: string;
+  qualification: string; specialization: string; years: number; hospital: string;
+  city: string; state: string; lat: number; lng: number; available: boolean;
 };
 
 type SeedPatient = {
   id: string; name: string; email: string; password: string; phone: string;
-  patientId: string; bloodGroup: string; dob: string; city: string; state: string; cardIssued: boolean;
+  patientId: string; bloodGroup: string; dob: string; city: string; state: string;
+  lat: number; lng: number; cardIssued: boolean;
 };
 
 // [patientId, disease, city, state, doctor, date, description, prescription]
@@ -25,25 +36,25 @@ type SeedEvent = [string, string, string, string, string, string, string];
 type SeedNotification = [string, string, string, string, string, boolean];
 
 const DOCTORS: SeedDoctor[] = [
-  { id: "D1001", name: "Dr. Mohamed Ahmed Al-Hassan", email: "mohamed.alhassan@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 91 234 5678", qualification: "MBBS, MD (Internal Medicine)", specialization: "Internal Medicine", years: 12, hospital: "Khartoum Teaching Hospital", city: "Khartoum" },
-  { id: "D1002", name: "Dr. Nafisa Ali Ibrahim", email: "nafisa.ibrahim@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 91 876 5432", qualification: "MBBS, DCH (Pediatrics)", specialization: "Pediatrics", years: 8, hospital: "Jaafar Ibn Oaf Pediatric Hospital", city: "Khartoum" },
-  { id: "D1003", name: "Dr. Abdelrahman Babiker Adam", email: "abdelrahman.babiker@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 92 345 6789", qualification: "MBBS, MS (Orthopaedics)", specialization: "Orthopaedics", years: 15, hospital: "Soba University Hospital", city: "Bahri" },
-  { id: "D1004", name: "Dr. Amira Osman El-Tayeb", email: "amira.osman@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 90 456 7890", qualification: "MBBS, MD (Dermatology)", specialization: "Dermatology", years: 6, hospital: "Skin & Sun Clinic", city: "Port Sudan" },
+  { id: "D1001", name: "Dr. Mohamed Ahmed Al-Hassan", email: "mohamed.alhassan@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 91 234 5678", qualification: "MBBS, MD (Internal Medicine)", specialization: "Internal Medicine", years: 12, hospital: "Khartoum Teaching Hospital", city: "Khartoum", state: "Khartoum", lat: 15.5007, lng: 32.5599, available: true },
+  { id: "D1002", name: "Dr. Nafisa Ali Ibrahim", email: "nafisa.ibrahim@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 91 876 5432", qualification: "MBBS, DCH (Pediatrics)", specialization: "Pediatrics", years: 8, hospital: "Jaafar Ibn Oaf Pediatric Hospital", city: "Khartoum", state: "Khartoum", lat: 15.515, lng: 32.572, available: true },
+  { id: "D1003", name: "Dr. Abdelrahman Babiker Adam", email: "abdelrahman.babiker@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 92 345 6789", qualification: "MBBS, MS (Orthopaedics)", specialization: "Orthopaedics", years: 15, hospital: "Soba University Hospital", city: "Bahri", state: "Khartoum", lat: 15.6262, lng: 32.5353, available: true },
+  { id: "D1004", name: "Dr. Amira Osman El-Tayeb", email: "amira.osman@healthandbeyond.xyz", password: "Doctor@123", phone: "+249 90 456 7890", qualification: "MBBS, MD (Dermatology)", specialization: "Dermatology", years: 6, hospital: "Skin & Sun Clinic", city: "Port Sudan", state: "Red Sea", lat: 19.6297, lng: 37.2184, available: false },
 ];
 
 const PATIENTS: SeedPatient[] = [
-  { id: "U2001", name: "Ahmed Elsayed Ibrahim", email: "ahmed.elsayed@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 222 1100", patientId: "249874672148", bloodGroup: "O+", dob: "1996-08-14", city: "Khartoum", state: "Khartoum", cardIssued: true },
-  { id: "U2002", name: "Fatma Hassan Adam", email: "fatma.hassan@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 333 2200", patientId: "731502486912", bloodGroup: "A+", dob: "1994-03-22", city: "Omdurman", state: "Khartoum", cardIssued: true },
-  { id: "U2003", name: "Mohamed Al-Amin Osman", email: "mohamed.alamin@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 444 3300", patientId: "518394207365", bloodGroup: "B+", dob: "1988-11-02", city: "Khartoum", state: "Khartoum", cardIssued: true },
-  { id: "U2004", name: "Sara Abdelrahman Babiker", email: "sara.abdelrahman@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 555 4400", patientId: "602719843571", bloodGroup: "AB+", dob: "1999-01-17", city: "Bahri", state: "Khartoum", cardIssued: true },
-  { id: "U2005", name: "Youssef Ibrahim Al-Sadig", email: "youssef.ibrahim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 666 5500", patientId: "158034279614", bloodGroup: "O-", dob: "1992-06-05", city: "Wad Madani", state: "Gezira", cardIssued: true },
-  { id: "U2006", name: "Amna Al-Fadil Mohamed", email: "amna.alfadil@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 777 6600", patientId: "847125036928", bloodGroup: "A-", dob: "1997-09-30", city: "Khartoum", state: "Khartoum", cardIssued: true },
-  { id: "U2007", name: "Osman Khalid Taha", email: "osman.khalid@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 888 7700", patientId: "390516824713", bloodGroup: "B+", dob: "1985-02-11", city: "Omdurman", state: "Khartoum", cardIssued: true },
-  { id: "U2008", name: "Huda Mustafa Ali", email: "huda.mustafa@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 999 8800", patientId: "716398205847", bloodGroup: "O+", dob: "2001-07-24", city: "Port Sudan", state: "Red Sea", cardIssued: true },
-  { id: "U2009", name: "Tariq Faroug Adam", email: "tariq.faroug@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 111 9900", patientId: "504827193615", bloodGroup: "A+", dob: "1990-12-08", city: "Kassala", state: "Kassala", cardIssued: true },
-  { id: "U2010", name: "Mai Abdelkarim Salim", email: "mai.abdelkarim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 222 1010", patientId: "928503716482", bloodGroup: "AB-", dob: "1993-04-19", city: "Nyala", state: "South Darfur", cardIssued: true },
-  { id: "U2011", name: "Bakri Al-Sadig Nour", email: "bakri.alsadig@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 333 2020", patientId: "273618405937", bloodGroup: "B-", dob: "2000-10-03", city: "El Obeid", state: "North Kordofan", cardIssued: true },
-  { id: "U2012", name: "Al-Zahra Ibrahim Abdo", email: "alzahra.ibrahim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 444 3030", patientId: "615094827361", bloodGroup: "O+", dob: "1998-05-27", city: "Atbara", state: "River Nile", cardIssued: false },
+  { id: "U2001", name: "Ahmed Elsayed Ibrahim", email: "ahmed.elsayed@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 222 1100", patientId: "249874672148", bloodGroup: "O+", dob: "1996-08-14", city: "Khartoum", state: "Khartoum", lat: 15.5007, lng: 32.5599, cardIssued: true },
+  { id: "U2002", name: "Fatma Hassan Adam", email: "fatma.hassan@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 333 2200", patientId: "731502486912", bloodGroup: "A+", dob: "1994-03-22", city: "Omdurman", state: "Khartoum", lat: 15.6446, lng: 32.4789, cardIssued: true },
+  { id: "U2003", name: "Mohamed Al-Amin Osman", email: "mohamed.alamin@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 444 3300", patientId: "518394207365", bloodGroup: "B+", dob: "1988-11-02", city: "Khartoum", state: "Khartoum", lat: 15.5007, lng: 32.5599, cardIssued: true },
+  { id: "U2004", name: "Sara Abdelrahman Babiker", email: "sara.abdelrahman@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 555 4400", patientId: "602719843571", bloodGroup: "AB+", dob: "1999-01-17", city: "Bahri", state: "Khartoum", lat: 15.6262, lng: 32.5353, cardIssued: true },
+  { id: "U2005", name: "Youssef Ibrahim Al-Sadig", email: "youssef.ibrahim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 666 5500", patientId: "158034279614", bloodGroup: "O-", dob: "1992-06-05", city: "Wad Madani", state: "Gezira", lat: 14.4017, lng: 33.5238, cardIssued: true },
+  { id: "U2006", name: "Amna Al-Fadil Mohamed", email: "amna.alfadil@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 777 6600", patientId: "847125036928", bloodGroup: "A-", dob: "1997-09-30", city: "Khartoum", state: "Khartoum", lat: 15.5007, lng: 32.5599, cardIssued: true },
+  { id: "U2007", name: "Osman Khalid Taha", email: "osman.khalid@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 888 7700", patientId: "390516824713", bloodGroup: "B+", dob: "1985-02-11", city: "Omdurman", state: "Khartoum", lat: 15.6446, lng: 32.4789, cardIssued: true },
+  { id: "U2008", name: "Huda Mustafa Ali", email: "huda.mustafa@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 999 8800", patientId: "716398205847", bloodGroup: "O+", dob: "2001-07-24", city: "Port Sudan", state: "Red Sea", lat: 19.6297, lng: 37.2184, cardIssued: true },
+  { id: "U2009", name: "Tariq Faroug Adam", email: "tariq.faroug@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 111 9900", patientId: "504827193615", bloodGroup: "A+", dob: "1990-12-08", city: "Kassala", state: "Kassala", lat: 15.4515, lng: 36.4023, cardIssued: true },
+  { id: "U2010", name: "Mai Abdelkarim Salim", email: "mai.abdelkarim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 92 222 1010", patientId: "928503716482", bloodGroup: "AB-", dob: "1993-04-19", city: "Nyala", state: "South Darfur", lat: 12.0484, lng: 24.8817, cardIssued: true },
+  { id: "U2011", name: "Bakri Al-Sadig Nour", email: "bakri.alsadig@healthandbeyond.xyz", password: "Patient@123", phone: "+249 90 333 2020", patientId: "273618405937", bloodGroup: "B-", dob: "2000-10-03", city: "El Obeid", state: "North Kordofan", lat: 13.1842, lng: 30.2138, cardIssued: true },
+  { id: "U2012", name: "Al-Zahra Ibrahim Abdo", email: "alzahra.ibrahim@healthandbeyond.xyz", password: "Patient@123", phone: "+249 91 444 3030", patientId: "615094827361", bloodGroup: "O+", dob: "1998-05-27", city: "Atbara", state: "River Nile", lat: 17.6978, lng: 33.9784, cardIssued: false },
 ];
 
 const RECORDS: SeedRecord[] = [
@@ -109,6 +120,8 @@ const EVENTS: SeedEvent[] = [
   ["Blood Donation Drive", "Sudanese Red Crescent Society", "2026-12-05", "10:00 - 16:00", "Donors must be 18-65, weigh over 50kg and carry a photo ID. Refreshments and a donor certificate are provided. Last donation should be at least 3 months ago.", "Bahri Cultural Centre, Nile Street, Bahri", "Bahri"],
   ["Polio & Vaccination Awareness Day", "Federal Ministry of Health", "2026-12-12", "08:00 - 14:00", "Free polio and routine childhood vaccinations. Carry your child's health card or any government ID. Wheelchair access is available at Gate 2.", "Port Sudan Civic Centre, Beja Street, Port Sudan", "Port Sudan"],
   ["Child Nutrition Camp", "Health & Beyond Foundation", "2026-12-19", "11:00 - 15:00", "Growth and nutrition assessment for children under 10, with diet plans from our pediatrics team. Parents receive a printed report the same day.", "Jaafar Ibn Oaf Hospital, Airport Road, Khartoum", "Khartoum"],
+  ["Oral Cholera Vaccine Campaign", "Federal Ministry of Health", "2026-12-02", "08:00 - 16:00", "Two-dose oral cholera vaccine for all residents above one year. The campaign targets areas with active transmission; bring any ID document.", "Gedaref Teaching Hospital, Hospital Street, Gedaref", "Gedaref"],
+  ["Maternal & Child Health Day", "South Darfur Health Directorate", "2026-12-09", "09:00 - 15:00", "Free antenatal checks, vaccination catch-up for children under five and nutrition counselling for mothers.", "Nyala Teaching Hospital, Main Gate, Nyala", "Nyala"],
 ];
 
 const NOTIFICATIONS: SeedNotification[] = [
@@ -127,9 +140,16 @@ async function run(): Promise<void> {
   try {
     const existing = await db.user.count();
     if (existing > 0) return; // already seeded
+
+    const doctorIdByName = new Map<string, string>([
+      ["Dr. Mohamed Ahmed Al-Hassan", "D1001"],
+      ["Dr. Nafisa Ali Ibrahim", "D1002"],
+      ["Dr. Abdelrahman Babiker Adam", "D1003"],
+      ["Dr. Amira Osman El-Tayeb", "D1004"],
+    ]);
     const nameByPatientId = new Map(PATIENTS.map((p) => [p.patientId, p.name]));
 
-    // Hash seed passwords before createMany (stored as $2a$/$2b$ bcrypt hashes).
+    // Hash the original demo passwords (generated users ship pre-hashed).
     const doctors = await Promise.all(
       DOCTORS.map(async (d) => ({ ...d, password: await hashPassword(d.password) })),
     );
@@ -142,22 +162,40 @@ async function run(): Promise<void> {
         ...doctors.map((d) => ({
           id: d.id, role: "DOCTOR", name: d.name, email: d.email, password: d.password,
           phone: d.phone, qualification: d.qualification, specialization: d.specialization,
-          yearsExperience: d.years, hospital: d.hospital, city: d.city, state: "—",
+          yearsExperience: d.years, hospital: d.hospital, city: d.city, state: d.state,
+          lat: d.lat, lng: d.lng, isAvailable: d.available, cardIssued: false,
         })),
         ...patients.map((p) => ({
           id: p.id, role: "PATIENT", name: p.name, email: p.email, password: p.password,
           phone: p.phone, patientId: p.patientId, bloodGroup: p.bloodGroup, dob: p.dob,
-          city: p.city, state: p.state, cardIssued: p.cardIssued,
+          city: p.city, state: p.state, lat: p.lat, lng: p.lng, cardIssued: p.cardIssued,
+        })),
+        // 119 users from the uploaded list
+        ...GEN_USERS.map((u) => ({
+          id: u[0], role: u[1], name: u[2], email: u[3],
+          password: u[1] === "DOCTOR" ? PASSWORD_HASH_DOCTOR : PASSWORD_HASH_PATIENT,
+          phone: u[4],
+          ...(u[1] === "DOCTOR"
+            ? { qualification: u[5], specialization: u[6], yearsExperience: Number(u[7]), hospital: u[8] }
+            : { patientId: u[5], bloodGroup: u[6], dob: String(u[7]), cardIssued: u[8] === true || u[8] === "true" }),
+          city: u[9], state: u[10], lat: u[11], lng: u[12], isAvailable: u[1] === "DOCTOR" ? u[13] : false,
         })),
       ],
     });
 
+    // Original demo records (doctorId linked) + generated records
     await db.patientRecord.createMany({
-      data: RECORDS.map((r) => ({
-        patientId: r[0], patientName: nameByPatientId.get(r[0]) ?? r[0], disease: r[1],
-        description: r[6], prescription: r[7], city: r[2], state: r[3],
-        doctorName: r[4], date: r[5],
-      })),
+      data: [
+        ...RECORDS.map((r) => ({
+          patientId: r[0], patientName: nameByPatientId.get(r[0]) ?? r[0], disease: r[1],
+          description: r[6], prescription: r[7], city: r[2], state: r[3],
+          doctorName: r[4], doctorId: doctorIdByName.get(r[4]) ?? null, date: r[5],
+        })),
+        ...GEN_RECORDS.map((r) => ({
+          patientId: r[0], patientName: r[1], disease: r[2], city: r[3], state: r[4],
+          doctorName: r[5], doctorId: r[6], date: r[7], description: r[8], prescription: r[9],
+        })),
+      ],
     });
 
     await db.healthEvent.createMany({
@@ -167,10 +205,31 @@ async function run(): Promise<void> {
       })),
     });
 
-    await db.notification.createMany({
-      data: NOTIFICATIONS.map((n) => ({
-        userId: n[0], title: n[1], body: n[2], type: n[3], date: n[4], isRead: n[5],
+    await db.vaccination.createMany({
+      data: GEN_VACCINATIONS.map((v) => ({
+        patientId: v[0], vaccine: v[1], status: v[2], dosesReceived: v[3],
+        dosesRequired: v[4], lastDoseDate: v[5], nextDoseDate: v[6],
       })),
+    });
+
+    const nameByUserId = new Map<string, string>(GEN_USERS.map((u) => [u[0], u[2]]));
+    await db.accessRequest.createMany({
+      data: GEN_ACCESS_REQUESTS.map((r) => ({
+        patientId: r[0], doctorId: r[1], status: r[2], requestedAt: r[3], decidedAt: r[4],
+        doctorName: DOCTORS.find((d) => d.id === r[1])?.name ?? nameByUserId.get(r[1]) ?? r[1],
+        patientName: PATIENTS.find((p) => p.id === r[0])?.name ?? nameByUserId.get(r[0]) ?? r[0],
+      })),
+    });
+
+    await db.notification.createMany({
+      data: [
+        ...NOTIFICATIONS.map((n) => ({
+          userId: n[0], title: n[1], body: n[2], type: n[3], date: n[4], isRead: n[5],
+        })),
+        ...GEN_NOTIFICATIONS.map((n) => ({
+          userId: n[0], title: n[1], body: n[2], type: n[3], date: n[4], isRead: n[5],
+        })),
+      ],
     });
 
     console.log("[api] seeded database");

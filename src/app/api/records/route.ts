@@ -21,6 +21,23 @@ const recordsOf = async (pid: string) =>
     orderBy: [{ date: "desc" }, { id: "desc" }],
   })).map(mapRecord);
 
+/** Which records may this doctor open? Own sessions + patients who granted access. */
+async function accessiblePatientIds(doctorId: string): Promise<Set<string>> {
+  const [ownRecords, approved] = await Promise.all([
+    db.patientRecord.findMany({ where: { doctorId }, select: { patientId: true } }),
+    db.accessRequest.findMany({ where: { doctorId, status: "APPROVED" }, select: { patientId: true } }),
+  ]);
+  // PatientRecords use the 12-digit patientId; AccessRequests use the User.id.
+  const patientUsers = await db.user.findMany({
+    where: { id: { in: approved.map((a) => a.patientId) } },
+    select: { patientId: true },
+  });
+  return new Set<string>([
+    ...ownRecords.map((r) => r.patientId),
+    ...patientUsers.map((p) => p.patientId as string),
+  ]);
+}
+
 export async function GET(req: Request) {
   await ensureSeeded();
   const auth = await getAuth(req);
@@ -40,10 +57,30 @@ export async function GET(req: Request) {
   if (patientId) {
     const patient = await db.user.findFirst({ where: { role: "PATIENT", patientId } });
     if (!patient) return fail(404, "PATIENT_NOT_FOUND", `No patient found with ID ${patientId}.`);
-    return ok({ items: await recordsOf(patientId) });
+
+    // A treatment session with this patient opens their history.
+    const hasSession = await db.patientRecord.findFirst({
+      where: { patientId, doctorId: auth.sub },
+    });
+    if (hasSession) return ok({ items: await recordsOf(patientId) });
+
+    // Otherwise the patient must have granted permission.
+    const request = await db.accessRequest.findUnique({
+      where: { doctorId_patientId: { doctorId: auth.sub, patientId: patient.id } },
+    });
+    if (request?.status === "APPROVED") {
+      return ok({ items: await recordsOf(patientId) });
+    }
+    if (request?.status === "PENDING") {
+      return fail(403, "REQUEST_PENDING", "Your access request is waiting for the patient's decision.");
+    }
+    return fail(403, "ACCESS_REQUEST_REQUIRED", "This patient's records are private. Request permission to view them.");
   }
 
+  // Doctor-wide list: own sessions + granted patients only (privacy by default).
+  const allowed = await accessiblePatientIds(auth.sub);
   const items = await db.patientRecord.findMany({
+    where: { patientId: { in: [...allowed] } },
     orderBy: [{ date: "desc" }, { id: "desc" }],
   });
   return ok({ items: items.map(mapRecord) });
@@ -97,7 +134,7 @@ export async function POST(req: Request) {
   const created = await db.patientRecord.create({
     data: {
       patientId, patientName, disease, description, prescription,
-      city, state, doctorName: auth.name, date,
+      city, state, doctorName: auth.name, doctorId: auth.sub, date,
     },
   });
 

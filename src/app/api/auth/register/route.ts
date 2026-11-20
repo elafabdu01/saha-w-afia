@@ -3,6 +3,7 @@ import { ensureSeeded } from "@/server/seed";
 import { fail, ok } from "@/server/respond";
 import { issueToken, type Role } from "@/server/auth";
 import { hashPassword } from "@/server/password";
+import { coordsForCity } from "@/server/geo";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ const registerSchema = z.discriminatedUnion("role", [
   z.object({
     ...sharedFields,
     role: z.literal("DOCTOR"),
+    state: z.string().trim().min(2, "State is required"),
     qualification: z.string().trim().min(2, "Qualification is required").max(80),
     specialization: z.string().trim().min(2, "Specialization is required").max(60),
     hospital: z.string().trim().min(2, "Hospital/clinic is required").max(80),
@@ -70,22 +72,26 @@ export async function POST(req: Request) {
   let id: string;
   if (data.role === "DOCTOR") {
     id = `D${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+    const geo = coordsForCity(data.city);
     await db.user.create({
       data: {
         id, role: "DOCTOR", name: data.name, email, password,
         phone: data.phone, qualification: data.qualification,
         specialization: data.specialization, yearsExperience: data.yearsExperience,
-        hospital: data.hospital, city: data.city, state: "—",
+        hospital: data.hospital, city: data.city, state: data.state,
+        lat: geo?.lat, lng: geo?.lng, isAvailable: true,
       },
     });
   } else {
     id = `U${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
     const patientId = await genPatientId();
+    const geo = coordsForCity(data.city);
     await db.user.create({
       data: {
         id, role: "PATIENT", name: data.name, email, password,
         phone: data.phone, patientId, bloodGroup: data.bloodGroup,
         dob: data.dob, city: data.city, state: data.state, cardIssued: false,
+        lat: geo?.lat, lng: geo?.lng,
       },
     });
   }

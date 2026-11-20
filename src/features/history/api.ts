@@ -28,6 +28,12 @@ export const patientSchema = z.object({
   state: z.string().nullable(),
   recordCount: z.number().int(),
   cardIssued: z.boolean(),
+  accessState: z.enum(["SESSION", "APPROVED", "PENDING", "DENIED", "NONE"]),
+  vaccination: z.object({
+    total: z.number().int(),
+    complete: z.number().int(),
+    next: z.object({ vaccine: z.string(), date: z.string() }).nullable(),
+  }),
 });
 export type PatientProfile = z.infer<typeof patientSchema>;
 
