@@ -1,33 +1,60 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  BellRing,
+  CheckCircle2,
   FolderLock,
   HeartPulse,
   Languages,
   MapPinned,
   QrCode,
+  ScanLine,
   ShieldCheck,
   Stethoscope,
   Syringe,
   User,
   Megaphone,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useAppRouter } from "@/core/router";
 import { useI18n } from "@/core/i18n";
+import { CountUp } from "@/shared/components/CountUp";
+
+/** Live public totals; used as instant fallback if the fetch has not landed yet. */
+const FALLBACK_STATS = { patients: 130, records: 272, vaccinations: 875, states: 15 };
+
+type PublicStats = typeof FALLBACK_STATS;
 
 /** Full-bleed marketing page for signed-out visitors (route "/", fullBleed). */
 export default function LandingPage() {
   const { navigate } = useAppRouter();
   const { t, lang, setLang } = useI18n();
+  const [statsData, setStats] = useState<PublicStats>(FALLBACK_STATS);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/stats/public")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        const data = body?.data as PublicStats | undefined;
+        if (alive && data) setStats(data);
+      })
+      .catch(() => {
+        /* keep fallback numbers */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const stats = [
-    { value: "125+", label: t("landing.statPatients") },
-    { value: "10", label: t("landing.statDoctors") },
-    { value: "270+", label: t("landing.statRecords") },
-    { value: "18", label: t("landing.statStates") },
+    { value: statsData.patients, suffix: "+", label: t("landing.statPatients") },
+    { value: statsData.records, suffix: "+", label: t("landing.statRecords") },
+    { value: statsData.vaccinations, suffix: "", label: t("landing.statVaccines") },
+    { value: statsData.states, suffix: "", label: t("landing.statStates") },
   ];
 
   const features = [
@@ -45,7 +72,14 @@ export default function LandingPage() {
     { n: 3, title: t("landing.how3t"), body: t("landing.how3d") },
   ];
 
+  const trustSteps = [
+    { icon: ScanLine, title: t("landing.trust1t"), body: t("landing.trust1d") },
+    { icon: BellRing, title: t("landing.trust2t"), body: t("landing.trust2d") },
+    { icon: CheckCircle2, title: t("landing.trust3t"), body: t("landing.trust3d") },
+  ];
+
   return (
+    <MotionConfig reducedMotion="user">
     <div className="bg-brand-gradient relative min-h-svh overflow-hidden text-white">
       {/* decorative glow layers */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
@@ -107,7 +141,8 @@ export default function LandingPage() {
                 className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
                 onClick={() => navigate("/register")}
               >
-                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+                {t("landing.ctaCreate")}{" "}
+                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Button>
               <Button
                 size="lg"
@@ -132,8 +167,11 @@ export default function LandingPage() {
                 key={s.label}
                 className="rounded-2xl border border-white/15 bg-white/10 px-4 py-5 backdrop-blur"
               >
-                <dt className="order-2 mt-1 block text-xs text-white/75">{s.label}</dt>
-                <dd className="order-1 text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</dd>
+                <dt className="order-2 mt-1 block text-xs text-white/80">{s.label}</dt>
+                <dd className="order-1 text-2xl font-semibold tabular-nums sm:text-3xl">
+                  <CountUp value={s.value} />
+                  {s.suffix}
+                </dd>
               </div>
             ))}
           </motion.dl>
@@ -192,6 +230,34 @@ export default function LandingPage() {
           </ol>
         </section>
 
+        {/* Trust / privacy */}
+        <section className="mt-24" aria-labelledby="trust-heading">
+          <div className="text-center">
+            <h2 id="trust-heading" className="text-2xl font-semibold sm:text-3xl">
+              {t("landing.trustTitle")}
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">{t("landing.trustSub")}</p>
+          </div>
+          <ol className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+            {trustSteps.map((s, i) => (
+              <motion.li
+                key={s.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="relative rounded-2xl border border-white/15 bg-white/5 p-5 text-start"
+              >
+                <span className="flex size-10 items-center justify-center rounded-xl bg-white/15">
+                  <s.icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-3 text-sm font-semibold">{s.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-white/80">{s.body}</p>
+              </motion.li>
+            ))}
+          </ol>
+        </section>
+
         {/* CTA band */}
         <section className="mt-24">
           <motion.div
@@ -205,7 +271,7 @@ export default function LandingPage() {
               <QrCode className="size-6" aria-hidden />
             </span>
             <h2 className="mt-4 text-2xl font-semibold text-balance sm:text-3xl">
-              {t("landing.headline")}
+              {t("landing.ctaTitle")}
             </h2>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button
@@ -213,7 +279,8 @@ export default function LandingPage() {
                 className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
                 onClick={() => navigate("/register")}
               >
-                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+                {t("landing.ctaCreate")}{" "}
+                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Button>
               <Button
                 size="lg"
@@ -230,7 +297,7 @@ export default function LandingPage() {
 
       <footer className="relative z-10 border-t border-white/15">
         <div className="mx-auto max-w-6xl px-6 py-8">
-          <p className="text-center text-xs text-white/70">
+          <p className="text-center text-xs text-white/80">
             {t("landing.footerNote")}{" "}
             <button
               type="button"
@@ -244,5 +311,6 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }

@@ -14,11 +14,31 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Health & Beyond — Web Edition",
+  title: "Health & Beyond — Your health, beyond the clinic visit",
   description:
-    "Responsive web remake of the Health & Beyond patient care platform: role-based dashboards, medical records, QR identity cards, disease statistics and health events.",
+    "Track medical records, find doctors and health events near you across Sudan, and follow your vaccinations — all in one secure place, in Arabic and English.",
   applicationName: "Health & Beyond",
+  keywords: [
+    "health records", "Sudan", "medical records", "vaccination tracker",
+    "find doctors", "patient platform", "صحة", "السودان", "سجلات طبية",
+  ],
   icons: { icon: "/health-beyond.svg" },
+  openGraph: {
+    title: "Health & Beyond",
+    description:
+      "Your health file, always with you: records, vaccinations, nearby doctors and health events across Sudan — private by default, in Arabic and English.",
+    type: "website",
+    siteName: "Health & Beyond",
+    locale: "en",
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Health & Beyond" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Health & Beyond",
+    description:
+      "Track medical records, vaccinations and nearby doctors across Sudan — private by default.",
+    images: ["/og-image.png"],
+  },
 };
 
 export const viewport: Viewport = {
