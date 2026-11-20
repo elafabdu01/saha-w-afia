@@ -18,6 +18,7 @@ PKG_NAME = "health-beyond-web"
 EXCLUDE_DIRS = {
     "node_modules", ".next", ".git", ".zscripts", "tests", "skills",
     "upload", "download", "scripts", ".cache", ".turbo", "coverage",
+    "tool-results", "examples", "agent-ctx",
 }
 EXCLUDE_FILES = {
     "dev.log", "dev.pid", "server.log", ".DS_Store", "tsconfig.tsbuildinfo",
@@ -68,9 +69,13 @@ setup_md = """# Health & Beyond — Web Edition (local development)
 Full-stack Next.js app: **Next.js 16 (Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Prisma 6 + SQLite · Zustand · TanStack Query/Table · Recharts · ZXing (QR) · bcryptjs**
 
 New in this version:
-- **Account registration** for patients and doctors (open self-signup) at `#/register`, with bcrypt-hashed passwords and auto-login on success.
-- **Landing page** at `#/` for signed-out visitors with a "Create your account" prompt; members are sent straight to the dashboard.
-- **Sudanese seed data**: 4 doctors, 12 patients, 44 medical records, 6 health events and 7 notifications — Sudanese names, cities, states and `+249` phone numbers. The doctor "Add Record" form's city/state lists are Sudanese too.
+- **Bilingual UI — Arabic ⇄ English with full RTL**: a language toggle flips the entire interface (layout direction included); the Noto Arabic variable font is bundled, so no system fonts are required.
+- **Doctors Nearby**: geo-aware doctor finder (`#/doctors`) that ranks doctors by distance from your state/city using the seeded Sudanese coordinates (Khartoum, Bahri, Omdurman, Port Sudan, Nyala, El Fasher, Wad Madani, …).
+- **Record access requests**: doctors request access to a patient's records from the QR scan flow; patients approve or deny from their notifications. Seeded with 8 requests in all three states (approved / pending / denied).
+- **Vaccination tracking**: immunization schedules per patient with dose counts, next-due dates and status badges — 875 seeded vaccinations across 7 vaccines including the Sudan outbreak set (Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B).
+- **Awareness Campaigns page** (`#/campaigns`): themed health-awareness campaign and event content.
+- **Account registration** for patients and doctors (open self-signup with role selection) at `#/register`, bcrypt-hashed passwords and auto-login on success; landing page at `#/` for signed-out visitors.
+- **Larger Sudanese seed built from the uploaded user list**: 146 users (16 doctors, 130 patients), 272 medical records, 875 vaccinations, 8 health events and 17 notifications — Sudanese names, cities, states and `+249` phone numbers throughout.
 
 ## 1. Prerequisites (the only things you install yourself)
 
@@ -99,7 +104,7 @@ Open http://localhost:3000 — the landing page offers **Create your account** (
 
 ## 3. Database (zero setup)
 
-- SQLite file: `db/custom.db` — **already included and pre-seeded** (16 Sudanese users, 44 records, 6 events, 7 notifications). All seeded passwords are stored as bcrypt hashes.
+- SQLite file: `db/custom.db` — **already included and pre-seeded** (146 users = 16 doctors + 130 patients, 272 medical records, 875 vaccinations, 8 access requests, 8 health events, 17 notifications). All seeded passwords are stored as bcrypt hashes.
 - Connection: `.env` → `DATABASE_URL=file:../db/custom.db` (resolved relative to `prisma/schema.prisma`, works on any machine).
 - The app re-seeds itself lazily on the first API request if the users table is empty.
 - To start from an empty DB: delete `db/custom.db`, run `npx prisma db push`, restart the server, then visit any page (the first API request re-seeds).
@@ -125,14 +130,18 @@ npx next start -p 3000
 
 ```
 src/
-  app/            Next.js pages + /api routes (auth/login, auth/register, me, records, events, stats, notifications, patients)
-  core/           router, client API layer, zustand stores, shared model
-  features/       auth (landing/login/register) · dashboard · events · history · scan · notifications · profile · add-record
-  server/         seed.ts, session.ts, auth.ts, password.ts (bcrypt)
+  app/            Next.js pages + /api routes (auth/login, auth/register, me, records,
+                  patients, events, stats, notifications, vaccinations,
+                  access-requests, access-requests/decide, doctors/near)
+  core/           hash router, client API layer, zustand stores, i18n (en + ar), model
+  features/       auth (landing/login/register) · dashboard · history · scan · add-record
+                  · doctors · requests · vaccinations · campaigns · notifications · profile · events
+  server/         seed.ts, seed-data.generated.ts, session.ts, auth.ts, password.ts (bcrypt), geo.ts
   components/ui   shadcn/ui primitives
-  shared/         layouts + reusable components
-prisma/           schema.prisma
+  shared/         layouts, reusable components, campaign & awareness-day content
+prisma/           schema.prisma (User, PatientRecord, AccessRequest, Vaccination, HealthEvent, Notification)
 db/custom.db      SQLite data (pre-seeded, hashed passwords)
+public/fonts/     Noto Arabic variable font (for the Arabic UI)
 ```
 """
 (PKG_DIR / "SETUP-LOCAL.md").write_text(setup_md)
