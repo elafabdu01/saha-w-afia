@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: 720px 1020px; margin: 0; }
+html, body {
+  margin: 0; padding: 0; width: 720px;
+  background: #ffffff; color: #0f172a;
+  font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', sans-serif;
+}
+@media screen {
+  html { height: auto; display: flex; justify-content: center; background: #ffffff; }
+  body { margin: 20px auto; box-shadow: 0 2px 24px rgba(15,23,42,.18); }
+}
+* { box-sizing: border-box; }
+p, li, td, .body-text { overflow-wrap: break-word; word-break: break-word; }
+body { line-break: strict; word-break: normal; }
+
+/* ---------- cover ---------- */
+.front-page {
+  width: 720px; height: 1020px; break-after: page; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 64px; text-align: center; position: relative;
+}
+.cover h1 { font-size: 54px; font-weight: 800; line-height: 1.12; margin: 44px 0 10px; letter-spacing: -0.5px; }
+.cover h1::before {
+  content: ''; display: block; width: 72px; height: 3px; background: #5b21b6;
+  border-radius: 2px; margin: 0 auto 34px;
+}
+.front-page .brand-en { font-size: 15px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: #64748b; }
+.front-page .brand-ar { font-family: 'Noto Sans Arabic', 'noto-arabic-var', sans-serif; font-size: 15px; font-weight: 600; color: #64748b; }
+.front-page .title-ar { font-family: 'Noto Sans Arabic', 'noto-arabic-var', sans-serif; font-size: 40px; font-weight: 700; line-height: 1.4; color: #0f172a; margin: 0 0 30px; }
+.front-page .subtitle { font-size: 16px; line-height: 1.65; color: #334155; max-width: 460px; }
+.front-page .subtitle-ar { font-family: 'Noto Sans Arabic', 'noto-arabic-var', sans-serif; direction: rtl; font-size: 15px; line-height: 1.9; color: #334155; max-width: 460px; }
+.front-page .chip { display: inline-block; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 14px; font-size: 11.5px; color: #5b21b6; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.front-page .meta { position: absolute; bottom: 46px; left: 0; right: 0; text-align: center; font-size: 11px; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; }
+.front-page .corner { position: absolute; width: 120px; height: 120px; border: 1px solid #e2e8f0; }
+.front-page .corner.tl { top: 40px; left: 40px; border-right: none; border-bottom: none; }
+.front-page .corner.br { bottom: 40px; right: 40px; border-left: none; border-top: none; }
+
+/* ---------- flowing content ---------- */
+.main-content { padding: 54px 60px 48px; }
+.chapter-header { break-after: avoid; break-inside: avoid; margin-top: 26px; }
+.chapter-header:first-child { margin-top: 0; }
+.section-tag {
+  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: #5b21b6; border: 1px solid #e2e8f0;
+  border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;
+}
+h2 { font-size: 25px; font-weight: 800; letter-spacing: -0.3px; margin: 0; line-height: 1.25; padding-bottom: 11px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+h3 { font-size: 16.5px; font-weight: 700; margin: 20px 0 6px; line-height: 1.3; break-after: avoid; }
+.ar h2 { padding-bottom: 13px; margin-bottom: 16px; }
+.body-text { font-size: 13.5px; line-height: 1.7; color: #334155; margin: 0 0 10px; }
+.note {
+  border-left: 3px solid #5b21b6; background: #f8fafc; border-radius: 0 8px 8px 0;
+  padding: 10px 14px; font-size: 12.5px; line-height: 1.65; color: #334155;
+  break-inside: avoid; margin: 0 0 12px;
+}
+.steps { margin: 0 0 12px; padding: 0; list-style: none; }
+.steps li {
+  position: relative; padding-inline-start: 30px; margin-bottom: 7px;
+  font-size: 13px; line-height: 1.6; color: #334155; break-inside: avoid;
+}
+.steps li .n {
+  position: absolute; inset-inline-start: 0; top: 1px;
+  width: 20px; height: 20px; border-radius: 6px; background: #5b21b6; color: #ffffff;
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+figure.shot { break-inside: avoid; margin: 4px 0 16px; }
+figure.shot .frame {
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px; background: #ffffff;
+}
+figure.shot img { display: block; width: 100%; max-height: 430px; object-fit: contain; border-radius: 6px; }
+figure.shot figcaption { font-size: 11px; color: #64748b; margin-top: 7px; text-align: center; }
+
+/* roles strip */
+.roles { display: flex; flex-wrap: wrap; gap: 12px; max-width: 100%; margin: 4px 0 14px; break-inside: avoid; }
+.role-card {
+  flex: 1 1 280px; min-width: 240px; max-width: 100%; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: 14px 16px; background: #ffffff;
+}
+.role-card .rc-title { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+.role-card .rc-body { font-size: 12.5px; line-height: 1.6; color: #334155; }
+
+/* mini contents */
+.toc { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin: 2px 0 14px; break-inside: avoid; }
+.toc .toc-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 8px; }
+.toc ol { margin: 0; padding-inline-start: 20px; font-size: 13px; line-height: 1.85; color: #334155; }
+
+/* comparison table */
+table.compare { width: 100%; border-collapse: collapse; break-inside: avoid; margin: 4px 0 14px; font-size: 12.5px; }
+table.compare thead { display: table-header-group; }
+table.compare th {
+  background: #0f172a; color: #ffffff; font-weight: 700; text-align: start;
+  padding: 9px 12px; font-size: 12.5px;
+}
+table.compare th:first-child { border-start-start-radius: 8px; }
+table.compare th:last-child { border-start-end-radius: 8px; }
+table.compare td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; vertical-align: top; }
+table.compare tr { break-inside: avoid; }
+table.compare td.c { text-align: center; font-weight: 700; }
+td.yes { color: #5b21b6; } td.no { color: #94a3b8; }
+
+/* FAQ */
+.faq { border: 1px solid #e2e8f0; border-radius: 10px; padding: 13px 16px; margin-bottom: 12px; break-inside: avoid; }
+.faq .q { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 5px; }
+.faq .a { font-size: 12.5px; line-height: 1.65; color: #334155; }
+
+/* language divider */
+.lang-divider { break-before: page; }
+
+/* ---------- Arabic section ---------- */
+.ar { direction: rtl; text-align: right; font-family: 'Noto Sans Arabic', 'noto-arabic-var', 'Inter', sans-serif; }
+.ar .body-text, .ar .steps li, .ar .note, .ar td, .ar .faq .a { font-size: 14px; line-height: 1.95; }
+.ar h2 { font-size: 27px; font-weight: 800; }
+.ar h3 { font-size: 17.5px; font-weight: 700; }
+.ar .steps li .n { font-size: 10.5px; }
+.ar .role-card .rc-body { font-size: 13px; line-height: 1.85; }
+.ar .toc ol { font-size: 13.5px; line-height: 2.05; }
+.ar table.compare { font-size: 13px; }
+.ar .faq .q { font-size: 14.5px; }
+.ar .faq .a { font-size: 13.5px; }
+.ar .section-tag { letter-spacing: 0; }
+.ar .note { border-left: none; border-right: 3px solid #5b21b6; border-radius: 8px 0 0 8px; }
+
+/* ---------- back cover ---------- */
+.ending {
+  width: 720px; height: 1020px; break-before: page; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 64px; text-align: center;
+}
+.ending .big { font-size: 30px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
+.ending .big-ar { font-family: 'Noto Sans Arabic', 'noto-arabic-var', sans-serif; direction: rtl; font-size: 26px; font-weight: 700; margin-bottom: 28px; }
+.quick { width: 480px; text-align: start; margin-bottom: 34px; }
+.quick .qr-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 12px; text-align: center; }
+.quick table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.quick td { padding: 7px 10px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+.quick td.k { font-weight: 700; color: #0f172a; width: 46%; }
+.quick-ar { direction: rtl; font-family: 'Noto Sans Arabic', 'noto-arabic-var', sans-serif; width: 480px; }
+.quick-ar td { font-size: 13px; line-height: 1.8; }
+.ending .meta { font-size: 11px; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; }
+.ending .meta::before {
+  content: ''; display: block; width: 72px; height: 3px; background: #5b21b6;
+  border-radius: 2px; margin: 0 auto 30px;
+}
+
+body { width: 720px; }
+</style>
+</head>
+<body>
+<div class="front-page">
+  <div class="corner tl"></div>
+  <div class="corner br"></div>
+  <div class="brand-en">Saha w Afia</div>
+  <div class="brand-ar">صحة وعافية</div>
+  <h1>New User Guide</h1>
+  <div class="title-ar">دليل المستخدم الجديد</div>
+  <p class="subtitle">A quick, picture-first tour of the platform for patients
+  and doctors — accounts, records, the QR health card, access requests and more.</p>
+  <p class="subtitle-ar">جولة سريعة بالصور في المنصة للمرضى والأطباء — الحسابات والسجلات
+  وبطاقة QR الصحية وطلبات الوصول وغيرها.</p>
+  <div class="chip" style="margin-top: 26px;">English · دليل عربي في النصف الثاني</div>
+  <div class="meta">Saha w Afia · November 2026</div>
+</div>
+</body>
+</html>
