@@ -1,19 +1,25 @@
 "use client";
 
 import type { ReactNode } from "react";
+import dynamic from "next/dynamic";
 import type { Role } from "@/core/model";
-import LandingPage from "@/features/auth/ui/LandingPage";
-import LoginPage from "@/features/auth/ui/LoginPage";
-import RegisterPage from "@/features/auth/ui/RegisterPage";
-import DashboardPage from "@/features/dashboard/ui/DashboardPage";
-import RecordsPage from "@/features/history/ui/RecordsPage";
-import AddRecordPage from "@/features/add-record/ui/AddRecordPage";
-import ProfilePage from "@/features/profile/ui/ProfilePage";
-import NotificationsPage from "@/features/notifications/ui/NotificationsPage";
-import ScanPage from "@/features/scan/ui/ScanPage";
-import EventDetailPage from "@/features/events/ui/EventDetailPage";
-import CampaignsPage from "@/features/campaigns/ui/CampaignsPage";
-import DoctorsPage from "@/features/doctors/ui/DoctorsPage";
+
+/**
+ * Each route is its own chunk. The signed-out landing must not download the
+ * dashboard (Recharts), the records table (TanStack) or the QR scanner (ZXing).
+ */
+const LandingPage = dynamic(() => import("@/features/auth/ui/LandingPage"));
+const LoginPage = dynamic(() => import("@/features/auth/ui/LoginPage"));
+const RegisterPage = dynamic(() => import("@/features/auth/ui/RegisterPage"));
+const DashboardPage = dynamic(() => import("@/features/dashboard/ui/DashboardPage"));
+const RecordsPage = dynamic(() => import("@/features/history/ui/RecordsPage"));
+const AddRecordPage = dynamic(() => import("@/features/add-record/ui/AddRecordPage"));
+const ProfilePage = dynamic(() => import("@/features/profile/ui/ProfilePage"));
+const NotificationsPage = dynamic(() => import("@/features/notifications/ui/NotificationsPage"));
+const ScanPage = dynamic(() => import("@/features/scan/ui/ScanPage"));
+const EventDetailPage = dynamic(() => import("@/features/events/ui/EventDetailPage"));
+const CampaignsPage = dynamic(() => import("@/features/campaigns/ui/CampaignsPage"));
+const DoctorsPage = dynamic(() => import("@/features/doctors/ui/DoctorsPage"));
 
 export interface AppRoute {
   path: string;
@@ -38,7 +44,7 @@ export interface RouteMatch {
  * /records/new wins over /records/:patientId.
  */
 export const ROUTES: AppRoute[] = [
-  { path: "/", titleKey: "common.appName", public: true, fullBleed: true, element: <LandingPage /> },
+  { path: "/", titleKey: "landing.title", public: true, fullBleed: true, element: <LandingPage /> },
   { path: "/login", titleKey: "common.signIn", public: true, element: <LoginPage /> },
   { path: "/register", titleKey: "register.submit", public: true, element: <RegisterPage /> },
   { path: "/dashboard", titleKey: "dashboard.title", element: <DashboardPage /> },

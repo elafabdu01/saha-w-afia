@@ -204,6 +204,32 @@
     background: rgb(24 24 27 / 35%);
     border-radius: 9999px;
   }
+
+  /* The one entrance animation in the product: the landing hero (fade + 8 px). */
+  .enter-rise {
+    animation: enter-rise var(--dur-enter) var(--ease) both;
+  }
+  .enter-rise-delay {
+    animation-delay: 50ms;
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter-rise,
+  .enter-rise-delay {
+    animation: none;
+  }
 }
 
 /* ---------- Arabic (RTL) typography ---------- */

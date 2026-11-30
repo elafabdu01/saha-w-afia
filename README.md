@@ -162,7 +162,7 @@ npm run build
 NODE_ENV=production PORT=3000 node .next/standalone/server.js
 ```
 
-Keep the process alive with PM2 or systemd, and back up the database by simply copying the single `db/custom.db` file (e.g. via a nightly `sqlite3 … ".backup"` cron job).
+Keep the process alive with PM2 or systemd, and back up the database by simply copying the single `db/custom.db` file (e.g. via a nightly `sqlite3 … ".backup"` cron job). Set `NEXT_PUBLIC_SITE_URL` to the public origin (e.g. `https://sahawafia.example`) so Open Graph and Twitter images resolve to absolute URLs.
 
 **Vercel** — serverless platforms have no persistent disk, so SQLite must move to a hosted database first (Neon Postgres works well with the free tier): switch `provider` in `prisma/schema.prisma` to `"postgresql"` — the schema is provider-agnostic — run `prisma db push` against your hosted database, and set `DATABASE_URL` in the Vercel project settings. Note that Vercel's Hobby plan is for non-commercial use; a production health service should use the Pro plan.
 

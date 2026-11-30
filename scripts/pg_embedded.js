@@ -7,6 +7,7 @@
 //
 // Requires the `embedded-postgres` package installed outside the project tree
 // (e.g. /tmp/pgtest/node_modules) so it never lands in package.json.
+/* eslint-disable @typescript-eslint/no-require-imports */
 const path = require("path");
 
 const PG_PKG_DIR = process.env.PG_PKG_DIR || "/tmp/pgtest/node_modules";

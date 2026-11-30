@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { toPng } from "html-to-image";
 import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -69,6 +68,8 @@ export function HealthCard({
   const download = async () => {
     if (!ref.current) return;
     try {
+      // Loaded on demand: the landing page never pays for the exporter.
+      const { toPng } = await import("html-to-image");
       const url = await toPng(ref.current, { pixelRatio: 2, cacheBust: true });
       const a = document.createElement("a");
       a.href = url;

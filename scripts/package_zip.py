@@ -69,8 +69,8 @@ setup_md = """# Saha w Afia — Web Edition (local development)
 Full-stack Next.js app: **Next.js 16 (Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Prisma 6 + SQLite · Zustand · TanStack Query/Table · Recharts · ZXing (QR) · bcryptjs**
 
 New in this version:
-- **Unslop redesign**: paper-themed landing with the QR health card as the hero, real Sudan map (18 states, OCHA COD-AB), neutral dashboard with the disease heatmap as the main chart, StatusDot / FileNumber / HealthCard components, Plex fonts, no hardcoded UI strings (ESLint guard), reduced-motion support.
-- **Bilingual UI — Arabic ⇄ English with full RTL**: a language toggle flips the entire interface (layout direction included); the Noto Arabic variable font is bundled, so no system fonts are required.
+- **Unslop redesign**: paper-themed landing with the QR health card as the hero, real Sudan map (18 states, OCHA COD-AB), neutral dashboard with the disease heatmap as the main chart, StatusDot / FileNumber / HealthCard components, Plex fonts, an ESLint guard against hardcoded UI strings, reduced-motion support.
+- **Bilingual UI — Arabic ⇄ English with full RTL**: a language toggle flips the entire interface (layout direction included); IBM Plex Sans / Sans Arabic / Mono are self-hosted, so no system fonts are required.
 - **Doctors Nearby**: geo-aware doctor finder (`#/doctors`) that ranks doctors by distance from your state/city using the seeded Sudanese coordinates (Khartoum, Bahri, Omdurman, Port Sudan, Nyala, El Fasher, Wad Madani, …).
 - **Record access requests**: doctors request access to a patient's records from the QR scan flow; patients approve or deny from their notifications. Seeded with 8 requests in all three states (approved / pending / denied).
 - **Vaccination tracking**: immunization schedules per patient with dose counts, next-due dates and status badges — 875 seeded vaccinations across 7 vaccines including the Sudan outbreak set (Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B).
@@ -84,9 +84,9 @@ New in this version:
 |---|---|---|
 | Node.js | >= 20.9 (22 LTS recommended) | Required by Next 16 / React 19 / Prisma 6 |
 | Bun (optional) | >= 1.2 | `bun install` matches `bun.lock` exactly; `npm install` also works |
+| VS Code | latest | Accept the workspace extension prompts (ESLint, Tailwind CSS IntelliSense); Prisma and Prettier are nice-to-have |
 
 The design system follows the unslop spec: one graphite ramp, one accent (#1565C0), IBM Plex fonts, a 4 px grid, full RTL. Demo accounts on the sign-in page are hidden unless `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true` is set in `.env`.
-| VS Code | latest | Accept the workspace extension prompts (ESLint, Tailwind CSS IntelliSense); Prisma and Prettier are nice-to-have |
 
 No other global packages — every library (including `bcryptjs`) comes from `package.json` during install.
 

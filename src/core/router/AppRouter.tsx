@@ -4,7 +4,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/core/store/auth";
 import { useAppRouter, resolveRoute, routeTitle, setIntended } from "./index";
-import { useI18n, translate, currentLang } from "@/core/i18n";
+import { useI18n, translate, currentLang, useI18nStore } from "@/core/i18n";
 import { AuthLayout } from "@/shared/layouts/AuthLayout";
 import { AppShell } from "@/shared/layouts/AppShell";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ export function AppRouter() {
   const token = useAuthStore((s) => s.token);
   const isExpired = useAuthStore((s) => s.isExpired);
   const signOut = useAuthStore((s) => s.signOut);
+  const lang = useI18nStore((s) => s.lang);
 
   // Give the URL a shareable hash from the very first paint.
   useEffect(() => {
@@ -74,10 +75,13 @@ export function AppRouter() {
   }, [guard, navigate]);
 
   // Keep the tab title (in the UI language) and scroll position in sync with the route.
+  // The timeout lands after Next's own head update on first hydration.
   useEffect(() => {
-    const lang = currentLang();
-    document.title = `${routeTitle(path)} · ${translate(lang, "common.appName")}`;
-  }, [path]);
+    const id = window.setTimeout(() => {
+      document.title = `${routeTitle(path)} · ${translate(lang, "common.appName")}`;
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [path, lang]);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [path]);
