@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #F1F0EF; }
+  #wrap { width: 1200px; height: 900px; zoom: 2; font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; }
+  svg { display: block; }
+  .ent-head { fill: #504933; }
+  .ent-body { fill: #ffffff; stroke: #cfcab8; stroke-width: 1.5; }
+  .ent-title { font: 600 26px "IBM Plex Sans", "Segoe UI", Arial, sans-serif; fill: #ffffff; }
+  .ent-sub { font: 400 16px "IBM Plex Sans", Arial, sans-serif; fill: #e8e7e4; }
+  .fld { font: 400 19px "IBM Plex Sans", Arial, sans-serif; fill: #1c1c1a; }
+  .fld-key { font: 600 19px "IBM Plex Sans", Arial, sans-serif; fill: #87702a; }
+  .fld-note { font: 400 15px "IBM Plex Sans", Arial, sans-serif; fill: #78766f; }
+  .edge { stroke: #8c7e52; stroke-width: 2; fill: none; }
+  .edge-label-bg { fill: #F1F0EF; }
+  .edge-label { font: 600 17px "IBM Plex Sans", Arial, sans-serif; fill: #504933; }
+  .lg-title { font: 600 19px "IBM Plex Sans", Arial, sans-serif; fill: #504933; }
+  .lg { font: 400 16px "IBM Plex Sans", Arial, sans-serif; fill: #1c1c1a; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<svg viewBox="0 0 1200 900" width="1200" height="900">
+  <g>
+    <path class="edge" d="M 450 290 L 235 410"/>
+    <path class="edge" d="M 600 290 L 600 410"/>
+    <path class="edge" d="M 750 290 L 1005 410"/>
+    <path class="edge" d="M 420 290 C 150 330, 25 480, 75 710"/>
+    <path class="edge" d="M 700 290 C 490 360, 436 520, 400 710"/>
+  </g>
+  <g>
+    <rect class="edge-label-bg" x="255" y="332" width="160" height="24" rx="4"/>
+    <text class="edge-label" x="335" y="349" text-anchor="middle">1 : N patientId</text>
+    <rect class="edge-label-bg" x="528" y="340" width="144" height="24" rx="4"/>
+    <text class="edge-label" x="600" y="357" text-anchor="middle">1 : N patientId</text>
+    <rect class="edge-label-bg" x="834" y="332" width="152" height="24" rx="4"/>
+    <text class="edge-label" x="910" y="349" text-anchor="middle">1 : N userId</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="380" y="30" width="440" height="260" rx="10"/>
+    <path class="ent-head" d="M 380 30 h 440 v 62 h -440 z"/>
+    <text class="ent-title" x="396" y="62">User</text>
+    <text class="ent-sub" x="396" y="84">patients and doctors · 19 columns</text>
+    <text class="fld-key" x="396" y="122">id</text><text class="fld-note" x="478" y="122">String · PK · D1001 doctors / U2001 patients</text>
+    <text class="fld" x="396" y="148">role</text><text class="fld-note" x="478" y="148">'DOCTOR' | 'PATIENT' · drives every guard</text>
+    <text class="fld" x="396" y="174">email</text><text class="fld-note" x="478" y="174">nullable · unique · login identity</text>
+    <text class="fld" x="396" y="200">patientId</text><text class="fld-note" x="478" y="200">nullable · unique · 12 digits · the QR value</text>
+    <text class="fld-note" x="396" y="226">name · phone · password (bcrypt hash)</text>
+    <text class="fld-note" x="396" y="252">city · state · lat · lng · isAvailable · cardIssued</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="60" y="410" width="350" height="270" rx="10"/>
+    <path class="ent-head" d="M 60 410 h 350 v 62 h -350 z"/>
+    <text class="ent-title" x="76" y="442">PatientRecord</text>
+    <text class="ent-sub" x="76" y="464">medical visits · 11 columns</text>
+    <text class="fld-key" x="76" y="502">id</text><text class="fld" x="154" y="502">Int · PK · autoincrement</text>
+    <text class="fld" x="76" y="528">patientId</text><text class="fld-note" x="180" y="528">indexed → User.patientId</text>
+    <text class="fld" x="76" y="554">doctorId</text><text class="fld-note" x="180" y="554">indexed → User.id (session)</text>
+    <text class="fld-note" x="76" y="580">disease · description · prescription</text>
+    <text class="fld-note" x="76" y="606">patientName · doctorName · city · state</text>
+    <text class="fld" x="76" y="632">date</text><text class="fld-note" x="140" y="632">indexed · ISO yyyy-mm-dd</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="425" y="410" width="350" height="250" rx="10"/>
+    <path class="ent-head" d="M 425 410 h 350 v 62 h -350 z"/>
+    <text class="ent-title" x="441" y="442">Vaccination</text>
+    <text class="ent-sub" x="441" y="464">per-vaccine tracking · 9 columns</text>
+    <text class="fld-key" x="441" y="502">id</text><text class="fld" x="515" y="502">Int · PK · autoincrement</text>
+    <text class="fld" x="441" y="528">patientId</text><text class="fld-note" x="545" y="528">indexed · unique with vaccine</text>
+    <text class="fld" x="441" y="554">vaccine</text><text class="fld-note" x="545" y="554">7 tracked vaccines (Sudan)</text>
+    <text class="fld" x="441" y="580">status</text><text class="fld-note" x="545" y="580">'VACCINATED'|'PARTIAL'|'DUE'</text>
+    <text class="fld-note" x="545" y="606">'OVERDUE'|'NOT_SCHEDULED'</text>
+    <text class="fld-note" x="441" y="632">dosesReceived / dosesRequired · dates</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="830" y="410" width="350" height="200" rx="10"/>
+    <path class="ent-head" d="M 830 410 h 350 v 62 h -350 z"/>
+    <text class="ent-title" x="846" y="442">Notification</text>
+    <text class="ent-sub" x="846" y="464">inbox items · 7 columns</text>
+    <text class="fld-key" x="846" y="502">id</text><text class="fld" x="920" y="502">Int · PK · autoincrement</text>
+    <text class="fld" x="846" y="528">userId</text><text class="fld-note" x="940" y="528">indexed · the recipient</text>
+    <text class="fld-note" x="846" y="554">type · title · body</text>
+    <text class="fld-note" x="846" y="580">date · isRead</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="60" y="710" width="350" height="170" rx="10"/>
+    <path class="ent-head" d="M 60 710 h 350 v 62 h -350 z"/>
+    <text class="ent-title" x="76" y="742">AccessRequest</text>
+    <text class="ent-sub" x="76" y="764">approve-before-access · 8 columns</text>
+    <text class="fld" x="76" y="802">doctorId</text><text class="fld-note" x="180" y="802">→ User.id · N : 1</text>
+    <text class="fld" x="76" y="828">patientId</text><text class="fld-note" x="180" y="828">→ User.patientId · 1 : N</text>
+    <text class="fld" x="76" y="854">status</text><text class="fld-note" x="180" y="854">PENDING | APPROVED | DENIED</text>
+  </g>
+  <g>
+    <rect class="ent-body" x="445" y="710" width="350" height="170" rx="10"/>
+    <path class="ent-head" d="M 445 710 h 350 v 62 h -350 z"/>
+    <text class="ent-title" x="461" y="742">HealthEvent</text>
+    <text class="ent-sub" x="461" y="764">standalone · 8 columns</text>
+    <text class="fld-note" x="461" y="802">title · organizer · date · time</text>
+    <text class="fld-note" x="461" y="828">description · address · city</text>
+    <text class="fld-note" x="461" y="854">no references — standalone table</text>
+  </g>
+  <g>
+    <rect x="830" y="640" width="350" height="240" rx="10" fill="#ffffff" stroke="#cfcab8" stroke-width="1.5"/>
+    <text class="lg-title" x="838" y="668">How to read this diagram</text>
+    <text class="lg" x="838" y="700">PK = primary key; unique / indexed as marked.</text>
+    <text class="lg" x="838" y="726">Edges are implicit references held in plain</text>
+    <text class="lg" x="838" y="752">columns — SQLite enforces no foreign keys;</text>
+    <text class="lg" x="838" y="778">integrity is the application's job.</text>
+    <text class="lg" x="838" y="814">AccessRequest is the approve-before-access</text>
+    <text class="lg" x="838" y="840">gate between a doctor and a patient.</text>
+  </g>
+</svg>
+</div>
+</body>
+</html>

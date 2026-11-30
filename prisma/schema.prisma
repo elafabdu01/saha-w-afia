@@ -13,7 +13,7 @@ model User {
   role            String // 'DOCTOR' | 'PATIENT'
   name            String
   email           String? @unique
-  password        String? // demo store keeps plain passwords; the real platform hashes them
+  password        String? // bcrypt hash (bcryptjs, cost 10); set on register and in the seed
   phone           String?
   patientId       String? @unique
   qualification   String?
