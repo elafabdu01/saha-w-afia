@@ -7,7 +7,6 @@ import {
   Avatar,
   AvatarFallback,
 } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,7 +26,6 @@ import {
   Bell,
   FilePlus2,
   FileText,
-  HeartPulse,
   Languages,
   Laptop,
   LayoutDashboard,
@@ -50,6 +48,7 @@ import { useAccessRequests } from "@/features/requests/hooks";
 import { useAppRouter } from "@/core/router";
 import { initials, roleLabel } from "@/core/utils/format";
 import { useI18n } from "@/core/i18n";
+import { BrandMark } from "@/shared/components/Brand";
 
 interface NavItem {
   to: string;
@@ -95,17 +94,7 @@ function useNavItems(): NavItem[] {
 
 function Brand() {
   const { t } = useI18n();
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-sm">
-        <HeartPulse className="size-5" aria-hidden />
-      </span>
-      <div className="leading-tight">
-        <p className="text-sm font-semibold">{t("common.appName")}</p>
-        <p className="text-[11px] text-muted-foreground">{t("common.tagline")}</p>
-      </div>
-    </div>
-  );
+  return <BrandMark name={t("common.appName")} tagline={t("common.tagline")} glyphClassName="size-4" />;
 }
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
@@ -119,27 +108,27 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
       : 0;
   const badgeCount =
     item.badgeKind === "notifications" ? unread : item.badgeKind === "requests" ? pendingRequests : 0;
-  const showBadge = Boolean(item.badgeKind) && badgeCount > 0;
-  const href = item.to.includes("?") ? `#${item.to}` : `#${item.to}`;
+  const showCount = Boolean(item.badgeKind) && badgeCount > 0;
   return (
     <a
-      href={href}
+      href={`#${item.to}`}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-        active
-          ? "bg-primary/10 text-primary"
-          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        "relative flex h-9 items-center gap-2.5 rounded-control px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+        active && "bg-accent text-accent-foreground before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-primary"
       )}
     >
-      <item.icon className="size-[18px] shrink-0" aria-hidden />
-      <span className="flex-1">{t(item.labelKey)}</span>
-      {showBadge && (
-        <Badge className="h-5 min-w-5 rounded-full px-1.5 tabular-nums" aria-label={`${badgeCount}`}>
+      <item.icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
+      <span className="flex-1 truncate">{t(item.labelKey)}</span>
+      {showCount ? (
+        <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+          {item.badgeKind === "notifications" ? (
+            <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+          ) : null}
           {badgeCount}
-        </Badge>
-      )}
+        </span>
+      ) : null}
     </a>
   );
 }
@@ -152,15 +141,15 @@ function UserCard() {
   if (!user) return null;
   return (
     <div className="mt-auto border-t p-3">
-      <div className="flex items-center gap-3 rounded-lg p-2">
-        <Avatar className="size-9 border">
-          <AvatarFallback className="bg-brand-gradient text-xs font-semibold text-white">
+      <div className="flex items-center gap-3 rounded-control p-2">
+        <Avatar className="size-9">
+          <AvatarFallback className="bg-muted text-xs font-medium text-body">
             {initials(user.name)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{user.name}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="truncate text-sm font-medium leading-5">{user.name}</p>
+          <p className="text-xs leading-4 text-muted-foreground">
             {t("nav.account", { role: roleLabel(user.role) })}
           </p>
         </div>
@@ -174,7 +163,7 @@ function UserCard() {
             navigate("/login");
           }}
         >
-          <LogOut className="size-4" aria-hidden />
+          <LogOut className="size-4" strokeWidth={1.5} aria-hidden />
         </Button>
       </div>
     </div>
@@ -188,19 +177,19 @@ function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t("nav.changeTheme")}>
-          <Sun className="size-[18px] dark:hidden" aria-hidden />
-          <Moon className="hidden size-[18px] dark:block" aria-hidden />
+          <Sun className="size-[18px] dark:hidden" strokeWidth={1.5} aria-hidden />
+          <Moon className="hidden size-[18px] dark:block" strokeWidth={1.5} aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          <Sun className="size-4" aria-hidden /> {t("nav.light")}
+          <Sun className="size-4" strokeWidth={1.5} aria-hidden /> {t("nav.light")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          <Moon className="size-4" aria-hidden /> {t("nav.dark")}
+          <Moon className="size-4" strokeWidth={1.5} aria-hidden /> {t("nav.dark")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          <Laptop className="size-4" aria-hidden /> {t("nav.system")}
+          <Laptop className="size-4" strokeWidth={1.5} aria-hidden /> {t("nav.system")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -213,15 +202,15 @@ function LangToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t("nav.language")}>
-          <Languages className="size-[18px]" aria-hidden />
+          <Languages className="size-[18px]" strokeWidth={1.5} aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setLang("en")} className={cn(lang === "en" && "font-semibold text-primary")}>
-          English
+        <DropdownMenuItem onClick={() => setLang("en")} className={cn(lang === "en" && "text-primary")}>
+          {"English"}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setLang("ar")} className={cn(lang === "ar" && "font-semibold text-primary")}>
-          العربية
+        <DropdownMenuItem onClick={() => setLang("ar")} className={cn(lang === "ar" && "text-primary")}>
+          {"العربية"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -235,40 +224,19 @@ function BellLink() {
     <a
       href="#/notifications"
       aria-label={unread > 0 ? `${t("nav.notifications")} (${unread})` : t("nav.notifications")}
-      className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+      className="relative inline-flex size-9 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
     >
-      <Bell className="size-[18px]" aria-hidden />
-      {unread > 0 && (
-        <span className="absolute end-0 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground">
-          {unread}
-        </span>
-      )}
+      <Bell className="size-[18px]" strokeWidth={1.5} aria-hidden />
+      {unread > 0 ? (
+        <span aria-hidden className="absolute end-1.5 top-1.5 size-1.5 rounded-full bg-primary" />
+      ) : null}
     </a>
   );
 }
 
-/** Localized page title for the top bar. */
-function useHeaderTitle(path: string): string {
-  const { t } = useI18n();
-  const role = useAuthStore((s) => s.user?.role);
-  if (path.startsWith("/events/")) return t("events.detail");
-  if (path === "/records/new") return t("nav.addRecord");
-  if (path.startsWith("/records/")) return t("nav.patientRecords");
-  if (path === "/records") return role === "PATIENT" ? t("nav.myRecords") : t("nav.patientRecords");
-  const map: Record<string, string> = {
-    "/dashboard": t("nav.dashboard"),
-    "/scan": t("nav.scanQr"),
-    "/campaigns": t("nav.awareness"),
-    "/doctors": t("nav.doctorsNearby"),
-    "/notifications": t("nav.notifications"),
-    "/profile": t("nav.profile"),
-  };
-  return map[path] ?? t("common.appName");
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { path } = useAppRouter();
-  const { t } = useI18n();
+  const { t, dir } = useI18n();
   const user = useAuthStore((s) => s.user);
   const items = useNavItems();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -277,94 +245,83 @@ export function AppShell({ children }: { children: ReactNode }) {
   useNotifications();
   useAccessRequests();
 
-  const title = useHeaderTitle(path);
+  const nav = (
+    <nav aria-label={t("nav.primaryNav")} className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          item={item}
+          active={isActive(path, item.to.split("?")[0])}
+          onNavigate={() => setDrawerOpen(false)}
+        />
+      ))}
+    </nav>
+  );
 
   return (
     <div className="flex min-h-svh w-full bg-background">
       <button
         type="button"
         onClick={() => document.getElementById("main-content")?.scrollIntoView()}
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
       >
         {t("nav.skipToContent")}
       </button>
 
-      {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar lg:flex">
-        <div className="flex h-16 items-center border-b px-5">
+      {/* Desktop sidebar — inline-start edge; the border sits on the content side in both directions */}
+      <aside className="hidden w-60 shrink-0 flex-col border-e bg-sidebar lg:flex">
+        <div className="flex h-16 items-center px-5">
           <Brand />
         </div>
-        <nav aria-label={t("nav.primaryNav")} className="scrollbar-slim flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              item={item}
-              active={isActive(path, item.to.split("?")[0])}
-              onNavigate={() => {}}
-            />
-          ))}
-        </nav>
+        {nav}
         <UserCard />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4 lg:px-6">
           <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("nav.openNav")}>
-                <Menu className="size-5" aria-hidden />
+                <Menu className="size-[18px]" strokeWidth={1.5} aria-hidden />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 gap-0 bg-sidebar p-0">
+            <SheetContent side={dir === "rtl" ? "right" : "left"} className="w-72 gap-0 bg-sidebar p-0">
               <SheetTitle className="sr-only">{t("nav.openNav")}</SheetTitle>
-              <SheetDescription className="sr-only">
-                {t("common.appName")}
-              </SheetDescription>
-              <div className="flex h-16 items-center border-b px-5">
+              <SheetDescription className="sr-only">{t("common.appName")}</SheetDescription>
+              <div className="flex h-16 items-center px-5">
                 <Brand />
               </div>
-              <nav aria-label={t("nav.primaryNav")} className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-                {items.map((item) => (
-                  <NavLink
-                    key={item.to}
-                    item={item}
-                    active={isActive(path, item.to.split("?")[0])}
-                    onNavigate={() => setDrawerOpen(false)}
-                  />
-                ))}
-              </nav>
+              {nav}
               <UserCard />
             </SheetContent>
           </Sheet>
 
-          <span className="text-sm font-semibold lg:hidden">{t("common.appName")}</span>
-          <h1 className="hidden text-lg font-semibold tracking-tight lg:block">{title}</h1>
+          {/* Page titles live in each page's own <h1>; the bar carries only the product name on small screens */}
+          <BrandMark name={t("common.appName")} glyphClassName="size-4" className="lg:hidden" />
 
-          <div className="ms-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1">
             <BellLink />
             <LangToggle />
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label={t("nav.accountMenu")} className="rounded-full">
-                  <Avatar className="size-8 border">
-                    <AvatarFallback className="bg-brand-gradient text-[11px] font-semibold text-white">
-                      {user ? initials(user.name) : "HB"}
+                  <Avatar className="size-8">
+                    <AvatarFallback className="bg-muted text-xs font-medium text-body">
+                      {user ? initials(user.name) : "SA"}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
-                <div className="px-2 py-1.5">
-                  <p className="truncate text-sm font-medium">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {user ? roleLabel(user.role) : ""}
-                  </p>
+                <div className="px-2 py-2">
+                  <p className="truncate text-sm font-medium leading-5">{user?.name}</p>
+                  <p className="text-xs leading-4 text-muted-foreground">{user ? roleLabel(user.role) : ""}</p>
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <a href="#/profile">
-                    <User className="size-4" aria-hidden /> {t("nav.profile")}
+                    <User className="size-4" strokeWidth={1.5} aria-hidden /> {t("nav.profile")}
                   </a>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -375,7 +332,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     window.location.hash = "#/login";
                   }}
                 >
-                  <LogOut className="size-4" aria-hidden /> {t("common.signOut")}
+                  <LogOut className="size-4" strokeWidth={1.5} aria-hidden /> {t("common.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -383,7 +340,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main id="main-content" className="flex-1">
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:px-8 lg:py-8">{children}</div>
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 lg:px-8 lg:py-8">{children}</div>
         </main>
       </div>
     </div>

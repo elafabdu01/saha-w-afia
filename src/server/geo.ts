@@ -24,6 +24,7 @@ export const CITY_COORDS: Record<string, { state: string; lat: number; lng: numb
   "Sennar": { state: "Sennar", lat: 13.5675, lng: 33.9344 },
   "Damazin": { state: "Blue Nile", lat: 11.7667, lng: 34.35 },
   "Kadugli": { state: "South Kordofan", lat: 11.015, lng: 29.657 },
+  "Fula": { state: "West Kordofan", lat: 11.7347, lng: 28.3544 },
   "El Geneina": { state: "West Darfur", lat: 13.45, lng: 22.45 },
   "Ed Daein": { state: "East Darfur", lat: 11.4667, lng: 26.1333 },
   "Zalingei": { state: "Central Darfur", lat: 12.9, lng: 23.47 },

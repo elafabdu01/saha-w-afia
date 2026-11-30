@@ -16,13 +16,11 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-14 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-14 text-center",
         className
       )}
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-        <Icon className="size-6 text-muted-foreground" aria-hidden />
-      </span>
+      <Icon className="size-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
       <div>
         <p className="font-medium">{title}</p>
         {description ? (

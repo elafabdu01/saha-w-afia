@@ -98,11 +98,17 @@ img.save(banner_path, optimize=True)
 print(f"banner: {W}x{H} raqm_arabic={AR_OK} -> {os.path.getsize(banner_path)} bytes")
 
 # ------------------------------------------------------------ screenshots ---
-PICKED = [
-    "en-landing.png", "ar-landing.png",
-    "en-patient-dashboard.png", "ar-patient-dashboard.png",
-    "en-doctor-dashboard.png", "en-doctors.png",
-    "en-records.png", "en-scan.png",
+# Sources: the unslop verification captures (1440 px wide, light theme).
+AFTER = os.path.join(ROOT, "scripts/unslop/after")
+PICKED = [  # (source path, output name)
+    (f"{AFTER}/en-light/landing.png", "en-landing.png"),
+    (f"{AFTER}/ar-light/landing.png", "ar-landing.png"),
+    (f"{AFTER}/en-light/p-dashboard.png", "en-patient-dashboard.png"),
+    (f"{AFTER}/ar-light/p-dashboard.png", "ar-patient-dashboard.png"),
+    (f"{AFTER}/en-light/d-dashboard.png", "en-doctor-dashboard.png"),
+    (f"{AFTER}/en-light/p-doctors.png", "en-doctors.png"),
+    (f"{AFTER}/en-light/p-records.png", "en-records.png"),
+    (f"{AFTER}/en-light/d-scan.png", "en-scan.png"),
 ]
 
 def ink_ratio(im):
@@ -111,9 +117,11 @@ def ink_ratio(im):
     return sum(1 for v in px if v < 235) / len(px)
 
 report = []
-for name in PICKED:
-    src = os.path.join(ROOT, "scripts/tutorial/images", name)
+for src, name in PICKED:
     im = Image.open(src).convert("RGB")
+    # keep the README gallery on a consistent 1280-px wide frame
+    if im.width != 1280:
+        im = im.resize((1280, int(im.height * 1280 / im.width)))
     dst = os.path.join(SHOTS, name)
     im.save(dst, optimize=True)
     size = os.path.getsize(dst)
@@ -128,5 +136,5 @@ print("\nscreenshots:")
 for name, dims, size, ink in report:
     flag = "OK" if ink > 2 else "SUSPICIOUS(blank?)"
     print(f"  {name:32s} {dims[0]}x{dims[1]} {size:>7d} bytes  ink {ink:>5.1f}%  {flag}")
-total = sum(os.path.getsize(os.path.join(SHOTS, n)) for n in PICKED) + os.path.getsize(banner_path)
+total = sum(os.path.getsize(os.path.join(SHOTS, n)) for _, n in PICKED) + os.path.getsize(banner_path)
 print(f"\ntotal docs assets: {total} bytes ({total/1024:.0f} KB)")

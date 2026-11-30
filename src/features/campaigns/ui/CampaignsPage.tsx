@@ -1,15 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Activity,
-  AlertTriangle,
-  CheckCircle2,
-  Megaphone,
-  ShieldCheck,
-  Stethoscope,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Check, Megaphone } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
@@ -22,15 +14,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/core/i18n";
 import { useLocalNames } from "@/core/i18n";
 import { PageHeader } from "@/shared/components/PageHeader";
+import { StatusDot, type StatusTone } from "@/shared/components/StatusDot";
 import { CAMPAIGNS, campaignContent, type SpreadLevel } from "@/shared/content/campaigns";
 import { getSpreadStats } from "@/features/dashboard/api";
 import { useQuery } from "@tanstack/react-query";
 
-const LEVEL_STYLE: Record<SpreadLevel, { cls: string; icon: typeof AlertTriangle }> = {
-  outbreak: { cls: "bg-red-500/12 text-red-600 dark:bg-red-400/15 dark:text-red-400", icon: AlertTriangle },
-  high: { cls: "bg-orange-500/15 text-orange-600 dark:bg-orange-400/15 dark:text-orange-400", icon: Activity },
-  moderate: { cls: "bg-amber-500/15 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400", icon: Activity },
-  watch: { cls: "bg-[#2196f3]/12 text-[#1976d2] dark:bg-[#64b5f6]/15 dark:text-[#64b5f6]", icon: ShieldCheck },
+/** Spread level as a status dot + label; colour carries meaning, never alone. */
+const LEVEL_TONE: Record<SpreadLevel, StatusTone> = {
+  outbreak: "danger",
+  high: "warning",
+  moderate: "primary",
+  watch: "neutral",
 };
 
 export default function CampaignsPage() {
@@ -82,23 +76,16 @@ export default function CampaignsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         {visible.map((c) => {
           const content = campaignContent(c, lang);
-          const level = LEVEL_STYLE[c.level];
           const cases = caseCounts.get(c.disease);
-          const LevelIcon = level.icon;
           return (
             <Card key={c.key} className="overflow-hidden p-0">
               <div className="border-b bg-muted/40 px-5 py-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`flex size-9 items-center justify-center rounded-xl ${level.cls}`}>
-                    <LevelIcon className="size-4" aria-hidden />
-                  </span>
+                <div className="flex flex-wrap items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-semibold leading-tight">{diseaseName(c.disease)}</h2>
-                    <p className="text-xs text-muted-foreground">{content.tagline}</p>
+                    <h2 className="text-base font-medium leading-6">{diseaseName(c.disease)}</h2>
+                    <p className="mt-1 text-xs leading-4 text-muted-foreground">{content.tagline}</p>
                   </div>
-                  <Badge variant="outline" className={`font-normal ${level.cls}`}>
-                    {t(`campaigns.${c.level}`)}
-                  </Badge>
+                  <StatusDot tone={LEVEL_TONE[c.level]} label={t(`campaigns.${c.level}`)} />
                 </div>
                 {typeof cases === "number" ? (
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -113,11 +100,11 @@ export default function CampaignsPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("campaigns.symptoms")}</p>
-                  <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                  <ul className="mt-2 flex flex-wrap gap-2">
                     {c.symptoms.map((s) => (
                       <li
                         key={s}
-                        className="rounded-full border bg-muted/50 px-2.5 py-1 text-xs"
+                        className="rounded-sm border bg-muted/40 px-2 py-0.5 text-xs leading-5"
                       >
                         {s}
                       </li>
@@ -126,12 +113,12 @@ export default function CampaignsPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">{t("campaigns.protection")}</p>
-                  <ul className="mt-1.5 space-y-1.5">
+                  <ul className="mt-2 space-y-2">
                     {c.protection.map((p, i) => (
                       <li key={p} className="flex items-start gap-2 text-sm leading-relaxed">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+                        <Check className="mt-1 size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
                         <span>
-                          <span className="me-1 font-semibold tabular-nums text-muted-foreground">{i + 1}.</span>
+                          <span className="me-1 font-medium tabular-nums text-muted-foreground">{i + 1}.</span>
                           {p}
                         </span>
                       </li>
@@ -144,13 +131,7 @@ export default function CampaignsPage() {
         })}
       </div>
 
-      <p className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-muted-foreground">
-        <Megaphone className="size-3.5" aria-hidden />
-        <span className="inline-flex items-center gap-1">
-          <Stethoscope className="size-3.5" aria-hidden />
-          {t("campaigns.learnRecord")}
-        </span>
-      </p>
+      <p className="pt-2 text-center text-xs text-muted-foreground">{t("campaigns.learnRecord")}</p>
     </div>
   );
 }

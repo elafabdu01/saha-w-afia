@@ -26,7 +26,6 @@ export default function ScanPage() {
   const controlsRef = useRef<IScannerControls | null>(null);
   const readerRef = useRef<BrowserMultiFormatReader | null>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
-  const [cameraMessage, setCameraMessage] = useState("");
 
   // manual tab
   const [manualValue, setManualValue] = useState("");
@@ -53,20 +52,17 @@ export default function ScanPage() {
   const handleDecoded = (text: string) => {
     const id = text.trim();
     if (!/^\d{12}$/.test(id)) {
-      toast.info("Not a patient QR", {
-        description: "Health cards encode a 12-digit patient ID — keep scanning.",
-      });
+      toast.info(t("scan.notQr"), { description: t("scan.notQrDesc") });
       return;
     }
     stopCamera();
-    toast.success("Patient scanned", { description: `Opening records for patient ${id}.` });
+    toast.success(t("scan.scannedToast"), { description: t("scan.scannedDesc", { id }) });
     navigate(`/records/${id}`);
   };
 
   const startCamera = async () => {
     if (!videoRef.current) return;
     setCameraState("starting");
-    setCameraMessage("");
     try {
       controlsRef.current = await getReader().decodeFromVideoDevice(
         undefined,
@@ -78,15 +74,10 @@ export default function ScanPage() {
       setCameraState("scanning");
     } catch (err) {
       const name = (err as { name?: string })?.name ?? "";
-      if (name === "NotAllowedError" || name === "SecurityError") {
+      if (name === "NotAllowedError" || name === "SecurityError" || name === "NotFoundError" || name === "OverconstrainedError") {
         setCameraState("denied");
-        setCameraMessage("Camera permission was denied.");
-      } else if (name === "NotFoundError" || name === "OverconstrainedError") {
-        setCameraState("denied");
-        setCameraMessage("No camera was found on this device.");
       } else {
         setCameraState("error");
-        setCameraMessage("The camera could not be started in this context.");
       }
     }
   };
@@ -97,14 +88,15 @@ export default function ScanPage() {
       setManualError(t(`records.lookupErr.${err}`));
       return;
     }
-    toast.success("Looking up patient", { description: `Opening records for ${manualValue.trim()}.` });
-    navigate(`/records/${manualValue.trim()}`);
+    const id = manualValue.trim();
+    toast.success(t("scan.lookingUp"), { description: t("scan.scannedDesc", { id }) });
+    navigate(`/records/${id}`);
   };
 
   const onPickFile = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Images only", { description: "Pick a PNG or JPG of the QR code." });
+      toast.error(t("scan.imagesOnly"), { description: t("scan.imagesOnlyDesc") });
       return;
     }
     const reader = new FileReader();
@@ -116,9 +108,7 @@ export default function ScanPage() {
         const result = await getReader().decodeFromImageUrl(dataUrl);
         handleDecoded(result.getText());
       } catch {
-        toast.error("No QR code found", {
-          description: "Try a sharper, well-lit photo of the health card.",
-        });
+        toast.error(t("scan.noQrFound"), { description: t("scan.noQrFoundDesc") });
       } finally {
         setDecoding(false);
       }
@@ -126,14 +116,12 @@ export default function ScanPage() {
     reader.readAsDataURL(file);
   };
 
-  const cameraDisabled = cameraState === "denied";
+  const cameraDisabled = cameraState === "denied" || cameraState === "error";
+  const denied = cameraState === "denied";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader
-        title="Scan Patient QR"
-        description="Point the camera at a health card — or fall back to manual ID entry and image upload."
-      />
+      <PageHeader title={t("scan.title")} description={t("scan.desc")} />
 
       <Card className="p-4 sm:p-6">
         <Tabs
@@ -145,88 +133,85 @@ export default function ScanPage() {
         >
           <TabsList className="w-full">
             <TabsTrigger value="camera" className="flex-1">
-              <Camera className="size-4" aria-hidden /> Camera
+              <Camera className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.camera")}
             </TabsTrigger>
             <TabsTrigger value="manual" className="flex-1">
-              <Keyboard className="size-4" aria-hidden /> Enter ID
+              <Keyboard className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.manual")}
             </TabsTrigger>
             <TabsTrigger value="upload" className="flex-1">
-              <ImagePlus className="size-4" aria-hidden /> Upload QR
+              <ImagePlus className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.upload")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="camera" className="mt-4 space-y-3">
             {cameraDisabled ? (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-12 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-                  <CameraOff className="size-6 text-muted-foreground" aria-hidden />
-                </span>
-                <p className="font-medium">Camera unavailable</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  {cameraMessage ||
-                    "This context can't open a camera."}{" "}
-                  The web fallbacks below do the same job.
+              <div className="flex flex-col items-center gap-3 rounded-card border border-dashed px-6 py-12 text-center">
+                <CameraOff className="size-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                <p className="text-sm font-medium leading-5">
+                  {denied ? t("scan.cameraDenied") : t("scan.cameraError")}
+                </p>
+                <p className="max-w-sm text-sm leading-5 text-muted-foreground">
+                  {denied ? t("scan.cameraDeniedDesc") : t("scan.cameraErrorDesc")}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button size="sm" variant="outline" onClick={() => setTab("manual")}>
-                    <Keyboard className="size-4" aria-hidden /> Enter ID manually
+                    <Keyboard className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.enterIdManually")}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setTab("upload")}>
-                    <ImagePlus className="size-4" aria-hidden /> Upload a QR image
+                    <ImagePlus className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.uploadQrImage")}
                   </Button>
                 </div>
               </div>
             ) : (
               <>
-                <div className="relative overflow-hidden rounded-2xl border bg-black">
+                <div className="relative overflow-hidden rounded-card border bg-black">
                   <video
                     ref={videoRef}
                     muted
                     playsInline
                     className="aspect-video w-full object-cover"
-                    aria-label="Camera preview"
+                    aria-label={t("scan.cameraPreview")}
                   />
                   {cameraState === "scanning" ? (
                     <div className="pointer-events-none absolute inset-6 sm:inset-12" aria-hidden>
+                      {/* scanner corner brackets: symmetric, so physical classes are safe here */}
                       <span className="absolute left-0 top-0 size-9 rounded-tl-lg border-l-[3px] border-t-[3px] border-white" />
                       <span className="absolute right-0 top-0 size-9 rounded-tr-lg border-r-[3px] border-t-[3px] border-white" />
                       <span className="absolute bottom-0 left-0 size-9 rounded-bl-lg border-b-[3px] border-l-[3px] border-white" />
                       <span className="absolute bottom-0 right-0 size-9 rounded-br-lg border-b-[3px] border-r-[3px] border-white" />
                       <span className="absolute inset-x-0 bottom-3 text-center text-xs font-medium text-white/90">
-                        Align the patient QR inside the frame
+                        {t("scan.alignQr")}
                       </span>
                     </div>
                   ) : null}
                   {cameraState !== "scanning" ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/70">
                       <p className="flex items-center gap-2 text-sm text-white/85">
-                        <ScanLine className="size-4" aria-hidden />
-                        {cameraState === "starting" ? "Starting camera…" : "Camera is off"}
+                        <ScanLine className="size-4" strokeWidth={1.5} aria-hidden />
+                        {cameraState === "starting" ? t("scan.startingCamera") : t("scan.cameraOff")}
                       </p>
                     </div>
                   ) : null}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   {cameraState === "scanning" ? (
                     <Button variant="outline" onClick={stopCamera}>
-                      <Square className="size-4" aria-hidden /> Stop camera
+                      <Square className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.stopCameraBtn")}
                     </Button>
                   ) : (
                     <Button onClick={startCamera} disabled={cameraState === "starting"}>
-                      <Camera className="size-4" aria-hidden />
-                      {cameraState === "starting" ? "Starting…" : "Start camera"}
+                      <Camera className="size-4" strokeWidth={1.5} aria-hidden />
+                      {cameraState === "starting" ? t("scan.startingCamera") : t("scan.startCamera")}
                     </Button>
                   )}
-                  <p className="text-xs text-muted-foreground">
-                    Needs an HTTPS page and camera permission — the fallbacks work everywhere.
-                  </p>
+                  <p className="text-xs leading-4 text-muted-foreground">{t("scan.httpsHint")}</p>
                 </div>
               </>
             )}
           </TabsContent>
 
           <TabsContent value="manual" className="mt-4 space-y-3">
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <div className="flex gap-2">
                 <Input
                   value={manualValue}
@@ -236,11 +221,12 @@ export default function ScanPage() {
                   }}
                   onKeyDown={(e) => e.key === "Enter" && submitManual()}
                   inputMode="numeric"
-                  placeholder={`Patient ID — e.g. ${DEMO_ID}`}
-                  aria-label="Patient ID"
+                  placeholder={t("scan.manualPh")}
+                  aria-label={t("records.patientIdLabel")}
                   aria-invalid={Boolean(manualError)}
+                  className="tabular-nums"
                 />
-                <Button onClick={submitManual}>Look up</Button>
+                <Button onClick={submitManual}>{t("scan.manualBtn")}</Button>
               </div>
               {manualError ? (
                 <p className="text-xs text-destructive" role="alert">
@@ -253,21 +239,19 @@ export default function ScanPage() {
               className="text-xs text-primary hover:underline"
               onClick={() => setManualValue(DEMO_ID)}
             >
-              Use the demo patient ID ({DEMO_ID})
+              {t("scan.useDemoId", { id: DEMO_ID })}
             </button>
           </TabsContent>
 
           <TabsContent value="upload" className="mt-4 space-y-3">
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-10 text-center">
+            <div className="flex flex-col items-center gap-3 rounded-card border border-dashed px-6 py-10 text-center">
               {preview ? (
-                <img src={preview} alt="Selected QR image preview" className="max-h-40 rounded-xl border" />
+                <img src={preview} alt={t("scan.qrPreviewAlt")} className="max-h-40 rounded-control border" />
               ) : (
-                <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-                  <ImagePlus className="size-6 text-muted-foreground" aria-hidden />
-                </span>
+                <ImagePlus className="size-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
               )}
-              <p className="text-sm text-muted-foreground">
-                {decoding ? "Decoding…" : "Pick a photo or screenshot of a patient health card."}
+              <p className="text-sm leading-5 text-muted-foreground">
+                {decoding ? t("scan.decoding") : t("scan.pickPhoto")}
               </p>
               <input
                 ref={fileInputRef}
@@ -284,18 +268,14 @@ export default function ScanPage() {
                 disabled={decoding}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <ImagePlus className="size-4" aria-hidden /> Choose QR image
+                <ImagePlus className="size-4" strokeWidth={1.5} aria-hidden /> {t("scan.uploadBtn")}
               </Button>
             </div>
           </TabsContent>
         </Tabs>
       </Card>
 
-      <p className="text-xs text-muted-foreground">
-        Scans resolve to{" "}
-        <span className="font-mono">#/records/&lt;patient-id&gt;</span> deep links, so the same
-        QR opens the same history on any device.
-      </p>
+      <p className="text-xs leading-4 text-muted-foreground">{t("scan.deepLinkNote")}</p>
     </div>
   );
 }

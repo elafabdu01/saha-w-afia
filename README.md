@@ -21,7 +21,9 @@ medical records, vaccination tracking, QR health cards and doctor discovery in o
 
 Saha w Afia ("Health & Wellness") is a full-stack web application that connects **patients** and **doctors**. Patients carry their health history in their pocket — records, vaccinations and a QR health card — while doctors consult, scan and follow up through a clean, permission-based workflow. The entire interface flips between **English and Arabic with full right-to-left layout**, and ships with a bundled Arabic font so it looks right on every device.
 
-Built with a Sudan context in mind: local cities and states, geo-ranked doctor search, and an immunization schedule that includes the vaccines used in Sudan (Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B).
+Built with a Sudan context in mind: local cities and states, a real map of Sudan's states for doctor discovery and disease spread, and an immunization schedule that includes the vaccines used in Sudan (Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B).
+
+The design system follows the *unslop* method: one tinted neutral ramp, three text roles, a single accent (Material blue `#1565C0`), no gradients or glass, a 4 px spacing grid, and full right-to-left support with Western digits in both languages.
 
 ## Screenshots
 
@@ -60,7 +62,7 @@ Built with a Sudan context in mind: local cities and states, geo-ranked doctor s
 
 **Platform**
 
-- **Bilingual EN ⇄ AR** with full RTL layout direction, bundled Noto Arabic variable font
+- **Bilingual EN ⇄ AR** with full RTL layout direction and self-hosted IBM Plex Sans Arabic
 - **Open registration** for patients and doctors — bcrypt-hashed passwords, automatic sign-in
 - **Awareness campaigns** and local health events pages
 - Responsive layout built on shadcn/ui components
@@ -71,6 +73,8 @@ Built with a Sudan context in mind: local cities and states, geo-ranked doctor s
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack) · React 19 · TypeScript |
 | Styling | Tailwind CSS 4 · shadcn/ui (Radix primitives) · framer-motion |
+| Type | IBM Plex Sans · IBM Plex Sans Arabic · IBM Plex Mono — self-hosted (OFL), no network request at build |
+| Maps | Sudan's 18 states from OCHA COD-AB (CC BY 3.0 IGO), simplified to a 22 KB SVG module |
 | Data | Prisma 6 · SQLite (`db/custom.db`) · Zustand · TanStack Query & Table |
 | Visualization & export | Recharts · jsPDF |
 | Auth & scanning | bcryptjs · ZXing · qrcode |
@@ -107,7 +111,7 @@ Open [http://localhost:3000](http://localhost:3000) — the landing page offers 
 | Patient | `ahmed.elsayed@healthandbeyond.xyz` | `Patient@123` |
 | Doctor | `mohamed.alhassan@healthandbeyond.xyz` | `Doctor@123` |
 
-Or register your own patient or doctor account — signup works end to end and signs you in immediately.
+Or register your own patient or doctor account — signup works end to end and signs you in immediately. The one-click demo-account panel on the sign-in page is hidden by default; set `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true` in `.env` to show it for local demos only.
 
 ## Project structure
 
@@ -125,8 +129,9 @@ src/
 prisma/           schema.prisma — User, PatientRecord, AccessRequest, Vaccination,
                   HealthEvent, Notification
 db/custom.db      SQLite database (pre-seeded)
+src/fonts/        IBM Plex Sans / Sans Arabic / Mono (woff2, OFL) loaded with next/font/local
+src/shared/       AppShell, AuthLayout, StatusDot, FileNumber, HealthCard, SudanMap, sudan-map-data
 docs/             screenshots + README assets
-public/fonts/     Noto Arabic variable font
 ```
 
 ## Available scripts
@@ -160,6 +165,13 @@ NODE_ENV=production PORT=3000 node .next/standalone/server.js
 Keep the process alive with PM2 or systemd, and back up the database by simply copying the single `db/custom.db` file (e.g. via a nightly `sqlite3 … ".backup"` cron job).
 
 **Vercel** — serverless platforms have no persistent disk, so SQLite must move to a hosted database first (Neon Postgres works well with the free tier): switch `provider` in `prisma/schema.prisma` to `"postgresql"` — the schema is provider-agnostic — run `prisma db push` against your hosted database, and set `DATABASE_URL` in the Vercel project settings. Note that Vercel's Hobby plan is for non-commercial use; a production health service should use the Pro plan.
+
+## Contributing
+
+- Spacing is on a 4 px grid (4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96); a 2 px nudge is allowed only inside a small control, to centre an icon.
+- Every user-visible string goes through `t()` in `src/core/i18n/en.ts` and `ar.ts`; never one dictionary without the other.
+- Layout classes are logical properties (`ps/pe/ms/me`, `start/end`, `border-s/e`) so Arabic mirrors correctly.
+- Raw hex colours live only in `src/app/globals.css`; components use the tokens.
 
 ## Notes
 

@@ -10,7 +10,6 @@ import {
   Droplets,
   Eye,
   EyeOff,
-  HeartPulse,
   Loader2,
   Lock,
   Mail,
@@ -34,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { useI18n, apiErrorText } from "@/core/i18n";
 import { useLocalNames } from "@/core/i18n";
 import { takeIntended, useAppRouter } from "@/core/router";
+import { BrandMark } from "@/shared/components/Brand";
 import { makeRegisterSchema, type RegisterInput } from "../api";
 import { useRegister } from "../hooks";
 import { STATES, CITIES, CITY_TO_STATE } from "@/features/add-record/api";
@@ -91,23 +91,21 @@ export default function RegisterPage() {
   });
 
   return (
-    <div className="rounded-2xl border bg-card/95 p-6 shadow-xl backdrop-blur sm:p-8">
-      <div className="flex items-center gap-3">
-        <span className="bg-brand-gradient flex size-12 items-center justify-center rounded-2xl text-white shadow-md">
-          <HeartPulse className="size-6" aria-hidden />
-        </span>
-        <div className="leading-tight">
-          <h1 className="text-xl font-semibold">{t("register.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("register.subtitle")}</p>
+    <div className="rounded-panel border bg-card p-6 sm:p-8">
+      <div className="flex flex-col gap-4">
+        <BrandMark name={t("common.appName")} glyphClassName="size-5" />
+        <div>
+          <h1 className="text-2xl font-medium leading-8">{t("register.submit")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("register.subtitle")}</p>
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="mt-7 space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
         {/* Role segmented control */}
         <fieldset>
           <legend className="sr-only">{t("register.accountType")}</legend>
           <div
-            className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1"
+            className="grid grid-cols-2 gap-1 rounded-control bg-muted p-0.5"
             role="group"
             aria-label={t("register.accountType")}
           >
@@ -123,10 +121,10 @@ export default function RegisterPage() {
                     setServerError(null);
                   }}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                    "flex h-8 items-center justify-center gap-2 rounded-control border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     active
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "border-border bg-card text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r === "DOCTOR" ? (
@@ -184,7 +182,7 @@ export default function RegisterPage() {
                 type="tel"
                 className="ps-9"
                 autoComplete="tel"
-                placeholder="+249 91 234 5678"
+                placeholder={t("register.phonePh")}
                 aria-invalid={Boolean(errors.phone)}
                 {...form.register("phone")}
               />
@@ -372,7 +370,7 @@ export default function RegisterPage() {
         {serverError ? (
           <p
             role="alert"
-            className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="rounded-control bg-destructive/10 px-3 py-2 text-xs text-destructive"
           >
             {serverError}
           </p>
@@ -385,7 +383,7 @@ export default function RegisterPage() {
             </>
           ) : (
             <>
-              {t("register.submit")} <ArrowRight className="size-4" aria-hidden />
+              {t("register.submit")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </>
           )}
         </Button>

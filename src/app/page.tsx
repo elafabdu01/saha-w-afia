@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { HeartPulse } from "lucide-react";
+import { useSyncExternalStore } from "react";
 import { AppRouter } from "@/core/router/AppRouter";
+import { BrandGlyph } from "@/shared/components/Brand";
 
 /**
  * The app authenticates against sessionStorage, so the server always renders
@@ -11,15 +11,17 @@ import { AppRouter } from "@/core/router/AppRouter";
  * mounted, then hand over to the client router.
  */
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // client-only mount flag without a setState-in-effect
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background">
-        <span className="bg-brand-gradient flex size-14 animate-pulse items-center justify-center rounded-2xl text-white shadow-md">
-          <HeartPulse className="size-7" aria-hidden />
-        </span>
+        <BrandGlyph className="size-8" />
       </div>
     );
   }

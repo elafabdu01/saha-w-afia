@@ -1,6 +1,7 @@
 "use client";
 
 import { formatDate } from "@/core/utils/format";
+import { useI18n, useLocalNames } from "@/core/i18n";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { FileText, Pill } from "lucide-react";
+import { FileNumber } from "@/shared/components/FileNumber";
 import type { MedicalRecord } from "../api";
 
 export function RecordDetailDialog({
@@ -20,55 +22,59 @@ export function RecordDetailDialog({
   record: MedicalRecord | null;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
+  const { city: cityName, state: stateName, disease: diseaseName } = useLocalNames();
   return (
     <Dialog open={Boolean(record)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
         {record ? (
           <>
             <DialogHeader>
-              <DialogTitle className="flex flex-wrap items-center gap-2">
+              <DialogTitle className="flex flex-wrap items-center gap-2 text-xl leading-7">
                 {record.patientName}
                 <Badge variant="secondary" className="font-normal">
-                  {record.disease}
+                  {diseaseName(record.disease)}
                 </Badge>
               </DialogTitle>
               <DialogDescription>
-                Record #{record.id} · added by {record.doctor}
+                {t("records.detail.title", { id: record.id })} · {t("records.detail.addedBy", { doctor: record.doctor })}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
-              <section className="rounded-xl border p-4">
+              <section className="rounded-card border p-4">
                 <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <FileText className="size-3.5" aria-hidden /> Description
+                  <FileText className="size-4" strokeWidth={1.5} aria-hidden /> {t("records.detail.description")}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed">{record.description}</p>
+                <p className="mt-2 text-sm leading-6">{record.description}</p>
               </section>
 
-              <section className="rounded-xl border border-primary/25 bg-primary/5 p-4">
-                <p className="flex items-center gap-2 text-xs font-medium text-primary">
-                  <Pill className="size-3.5" aria-hidden /> Prescription
+              <section className="rounded-card border border-s border-primary bg-muted/40 p-4">
+                <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <Pill className="size-4" strokeWidth={1.5} aria-hidden /> {t("records.detail.prescription")}
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed">{record.prescription}</p>
+                <p className="mt-2 text-sm leading-6">{record.prescription}</p>
               </section>
 
-            <Separator />
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+              <Separator />
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-4 text-sm sm:grid-cols-4">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Date</dt>
-                  <dd className="mt-0.5 font-medium">{formatDate(record.date)}</dd>
+                  <dt className="text-xs leading-4 text-muted-foreground">{t("records.detail.date")}</dt>
+                  <dd className="mt-1 font-medium leading-5 tabular-nums">{formatDate(record.date)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">City</dt>
-                  <dd className="mt-0.5 font-medium">{record.city}</dd>
+                  <dt className="text-xs leading-4 text-muted-foreground">{t("records.detail.city")}</dt>
+                  <dd className="mt-1 font-medium leading-5">{cityName(record.city)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">State</dt>
-                  <dd className="mt-0.5 font-medium">{record.state}</dd>
+                  <dt className="text-xs leading-4 text-muted-foreground">{t("records.detail.state")}</dt>
+                  <dd className="mt-1 font-medium leading-5">{stateName(record.state)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Patient ID</dt>
-                  <dd className="mt-0.5 font-mono text-xs">{record.patientId}</dd>
+                  <dt className="text-xs leading-4 text-muted-foreground">{t("records.detail.patientId")}</dt>
+                  <dd className="mt-1">
+                    <FileNumber value={record.patientId} />
+                  </dd>
                 </div>
               </dl>
             </div>

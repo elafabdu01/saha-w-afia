@@ -1,18 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  BadgeCheck,
-  CircleUser,
-  Crosshair,
-  MapPin,
-  Phone,
-  SearchX,
-  Stethoscope,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { BadgeCheck, CircleUser, MapPin, Phone, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -25,154 +16,53 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/core/i18n";
 import { useLocalNames } from "@/core/i18n";
+import { PageHeader } from "@/shared/components/PageHeader";
+import { StatusDot } from "@/shared/components/StatusDot";
+import { SudanMap } from "@/shared/components/SudanMap";
 import { useNearDoctors } from "../hooks";
 import type { DoctorCard } from "../api";
 
-/** Simple relative-position plot of Sudan (lat 8.5-23.5, lng 21.5-39). */
-function PositionMap({
-  doctors,
-  origin,
-  youLabel,
-}: {
-  doctors: DoctorCard[];
-  origin: { lat: number; lng: number } | null;
-  youLabel: string;
-}) {
-  const { t } = useI18n();
-  const { state: stateName, city: cityName } = useLocalNames();
-
-  const project = (lat: number, lng: number) => ({
-    x: ((lng - 21.5) / (39 - 21.5)) * 100,
-    y: ((23.5 - lat) / (23.5 - 8.5)) * 100,
-  });
-
-  const points = doctors
-    .filter((d) => d.lat != null && d.lng != null)
-    .slice(0, 12)
-    .map((d) => ({ ...project(d.lat!, d.lng!), doctor: d }));
-
-  const me = origin ? project(origin.lat, origin.lng) : null;
-
-  return (
-    <Card className="overflow-hidden p-0">
-      <div className="border-b bg-muted/40 px-5 py-3">
-        <p className="flex items-center gap-2 text-sm font-semibold">
-          <MapPin className="size-4 text-primary" aria-hidden />
-          {t("doctors.mapHint")}
-        </p>
-      </div>
-      <CardContent className="p-4">
-        <div className="relative aspect-[17/16] w-full overflow-hidden rounded-xl border bg-gradient-to-b from-[#e0f2fe] to-[#f0f9ff] dark:from-slate-800 dark:to-slate-900">
-          {/* faint graticule */}
-          <div aria-hidden className="absolute inset-0">
-            {[25, 50, 75].map((p) => (
-              <span key={`h${p}`} className="absolute inset-x-0 border-t border-dashed border-sky-300/40 dark:border-slate-600/40" style={{ top: `${p}%` }} />
-            ))}
-            {[25, 50, 75].map((p) => (
-              <span key={`v${p}`} className="absolute inset-y-0 border-s border-dashed border-sky-300/40 dark:border-slate-600/40" style={{ left: `${p}%` }} />
-            ))}
-          </div>
-
-          {/* doctors */}
-          {points.map((p, i) => (
-            <span
-              key={p.doctor.id}
-              className="group absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              title={`${p.doctor.name} · ${cityName(p.doctor.city)} · ${p.doctor.distanceKm ?? "?"} km`}
-            >
-              <span
-                className={`block size-3 rounded-full border-2 border-white shadow ${
-                  p.doctor.isAvailable ? "bg-emerald-500" : "bg-slate-400"
-                }`}
-                aria-label={p.doctor.name}
-              />
-              <span className="pointer-events-none absolute start-3 top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-md border bg-popover px-1.5 py-0.5 text-[10px] shadow group-hover:block">
-                {p.doctor.name.replace(/^Dr\.?\s*/i, "")} · {p.doctor.distanceKm ?? "—"} km
-              </span>
-              <span className="sr-only">{`${i + 1}. ${p.doctor.name}, ${stateName(p.doctor.state)}`}</span>
-            </span>
-          ))}
-
-          {/* user marker */}
-          {me ? (
-            <span
-              className="absolute -translate-x-1/2 -translate-y-1/2"
-              style={{ left: `${me.x}%`, top: `${me.y}%` }}
-              title={youLabel}
-            >
-              <Crosshair className="size-5 text-[#7c3aed] drop-shadow" aria-label={youLabel} />
-              <span className="absolute start-5 top-0 rounded-md border bg-popover px-1.5 py-0.5 text-[10px] font-semibold shadow">
-                {youLabel}
-              </span>
-            </span>
-          ) : null}
-        </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">
-          {t("doctors.mapHint")}
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
+/** Doctor list rows: hairline-separated, availability as a status dot. */
 function DoctorRow({ doctor }: { doctor: DoctorCard }) {
   const { t } = useI18n();
   const { state: stateName, city: cityName } = useLocalNames();
   return (
-    <li className="rounded-2xl border bg-card p-4 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
-      <div className="flex items-start gap-3">
-        <span
-          className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
-            doctor.isAvailable
-              ? "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400"
-              : "bg-muted text-muted-foreground"
-          }`}
-        >
-          <Stethoscope className="size-5" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="font-semibold leading-tight">{doctor.name}</p>
-            {doctor.isAvailable ? (
-              <Badge className="font-normal">{t("doctors.availableNow")}</Badge>
-            ) : (
-              <Badge variant="outline" className="font-normal text-muted-foreground">
-                {t("doctors.unavailable")}
-              </Badge>
-            )}
-            {doctor.distanceKm != null ? (
-              <Badge variant="outline" className="font-normal tabular-nums">
-                {t("doctors.kmAway", { n: doctor.distanceKm })}
-              </Badge>
-            ) : null}
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {doctor.specialization} · {doctor.hospital}
-          </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3.5" aria-hidden />
-              {cityName(doctor.city)}, {stateName(doctor.state)}
-            </span>
-            {doctor.yearsExperience != null ? (
-              <span className="inline-flex items-center gap-1">
-                <BadgeCheck className="size-3.5" aria-hidden />
-                {t("doctors.yearsExp", { n: doctor.yearsExperience })}
-              </span>
-            ) : null}
-            {doctor.phone ? (
-              <a
-                className="inline-flex items-center gap-1 text-primary hover:underline"
-                href={`tel:${doctor.phone.replace(/\s/g, "")}`}
-              >
-                <Phone className="size-3.5" aria-hidden />
-                {doctor.phone}
-              </a>
-            ) : null}
-          </p>
-        </div>
+    <li className="border-b py-4 last:border-b-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="text-base font-medium leading-6">{doctor.name}</p>
+        <StatusDot
+          tone={doctor.isAvailable ? "success" : "neutral"}
+          label={doctor.isAvailable ? t("doctors.availableNow") : t("doctors.unavailable")}
+        />
+        {doctor.distanceKm != null ? (
+          <span className="text-xs tabular-nums text-muted-foreground">{t("doctors.kmAway", { n: doctor.distanceKm })}</span>
+        ) : null}
       </div>
+      <p className="mt-1 text-sm leading-5 text-body">
+        {doctor.specialization} · {doctor.hospital}
+      </p>
+      <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-4 text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <MapPin className="size-4" strokeWidth={1.5} aria-hidden />
+          {cityName(doctor.city)}, {stateName(doctor.state)}
+        </span>
+        {doctor.yearsExperience != null ? (
+          <span className="inline-flex items-center gap-1">
+            <BadgeCheck className="size-4" strokeWidth={1.5} aria-hidden />
+            {t("doctors.yearsExp", { n: doctor.yearsExperience })}
+          </span>
+        ) : null}
+        {doctor.phone ? (
+          <a
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+            href={`tel:${doctor.phone.replace(/\s/g, "")}`}
+            dir="ltr"
+          >
+            <Phone className="size-4" strokeWidth={1.5} aria-hidden />
+            <span className="[unicode-bidi:isolate]">{doctor.phone}</span>
+          </a>
+        ) : null}
+      </p>
     </li>
   );
 }
@@ -207,11 +97,11 @@ export default function DoctorsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeaderBlock />
+      <PageHeader title={t("doctors.title")} description={t("doctors.desc")} />
 
       {/* filters */}
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t("doctors.filterState")}</Label>
           <Select value={stateFilter} onValueChange={setStateFilter}>
             <SelectTrigger className="w-44" aria-label={t("doctors.filterState")}>
@@ -227,7 +117,7 @@ export default function DoctorsPage() {
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">{t("doctors.filterSpec")}</Label>
           <Select value={specFilter} onValueChange={setSpecFilter}>
             <SelectTrigger className="w-44" aria-label={t("doctors.filterSpec")}>
@@ -254,66 +144,68 @@ export default function DoctorsPage() {
             {t("doctors.onlyAvailable")}
           </Label>
         </div>
-        <p className="pb-2 text-sm text-muted-foreground ms-auto tabular-nums">
+        <p className="ms-auto pb-2 text-sm tabular-nums text-muted-foreground">
           {t("doctors.nearest", { n: visible.length })}
         </p>
       </div>
 
       {isError ? (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="pt-5">
             <ErrorBlock onRetry={() => refetch()} />
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-          <ul className="space-y-3">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+          <ul className="divide-y">
             {Array.from({ length: 5 }).map((_, i) => (
-              <li key={i} className="rounded-2xl border p-4">
+              <li key={i} className="py-4">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="size-11 rounded-xl" />
                   <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-48" />
-                    <Skeleton className="h-3 w-64" />
+                    <Skeleton className="h-5 w-48" />
+                    <Skeleton className="h-4 w-64" />
                   </div>
                 </div>
               </li>
             ))}
           </ul>
-          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-[420px] rounded-card" />
         </div>
       ) : !visible.length ? (
-        <div className="rounded-2xl border border-dashed px-6 py-16 text-center">
-          <SearchX className="mx-auto size-10 text-muted-foreground/50" aria-hidden />
-          <h2 className="mt-3 text-lg font-semibold">{t("doctors.emptyTitle")}</h2>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+        <div className="rounded-card border border-dashed px-6 py-16 text-center">
+          <SearchX className="mx-auto size-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
+          <h2 className="mt-3 text-base font-medium leading-6">{t("doctors.emptyTitle")}</h2>
+          <p className="mx-auto mt-1 max-w-sm text-sm leading-5 text-muted-foreground">
             {t("doctors.emptyDesc")}
           </p>
         </div>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-          <ul className="space-y-3">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+          <ul className="divide-y rounded-card border bg-card px-5">
             {visible.map((d) => (
               <DoctorRow key={d.id} doctor={d} />
             ))}
           </ul>
-          <PositionMap
-            doctors={visible}
-            origin={data?.origin ?? null}
-            youLabel={t("doctors.you")}
-          />
+          <Card>
+            <CardHeader className="pb-3">
+              <p className="text-sm leading-5 text-muted-foreground">{t("doctors.mapHint")}</p>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <SudanMap
+                doctors={visible}
+                origin={data?.origin ?? null}
+                labels={{
+                  you: t("doctors.you"),
+                  available: t("doctors.availableNow"),
+                  unavailable: t("doctors.unavailable"),
+                  unknownDistance: t("doctors.unknownDistance"),
+                  mapLabel: t("doctors.title"),
+                }}
+              />
+            </CardContent>
+          </Card>
         </div>
       )}
-    </div>
-  );
-}
-
-function PageHeaderBlock() {
-  const { t } = useI18n();
-  return (
-    <div className="space-y-1">
-      <h1 className="text-2xl font-semibold tracking-tight">{t("doctors.title")}</h1>
-      <p className="text-sm text-muted-foreground">{t("doctors.desc")}</p>
     </div>
   );
 }
@@ -322,8 +214,8 @@ function ErrorBlock({ onRetry }: { onRetry: () => void }) {
   const { t } = useI18n();
   return (
     <div className="py-10 text-center">
-      <CircleUser className="mx-auto size-10 text-muted-foreground/50" aria-hidden />
-      <h2 className="mt-3 text-lg font-semibold">{t("doctors.couldnLoad")}</h2>
+      <CircleUser className="mx-auto size-[18px] text-muted-foreground" strokeWidth={1.5} aria-hidden />
+      <h2 className="mt-3 text-base font-medium leading-6">{t("doctors.couldnLoad")}</h2>
       <Button className="mt-4" variant="outline" onClick={onRetry}>
         {t("common.retry")}
       </Button>

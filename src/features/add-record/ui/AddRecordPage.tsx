@@ -35,6 +35,7 @@ import { makeAddRecordSchema, CITIES, CITY_TO_STATE, DISEASES, STATES, type AddR
 import { useCreateRecord } from "../hooks";
 
 function DiseaseCombobox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -46,15 +47,15 @@ function DiseaseCombobox({ value, onChange }: { value: string; onChange: (v: str
           aria-expanded={open}
           className={cn("w-full justify-between font-normal", !value && "text-muted-foreground")}
         >
-          {value || "Search diagnoses…"}
+          {value || t("addRecord.diseasePh")}
           <ChevronsUpDown className="size-4 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
         <Command>
-          <CommandInput placeholder="Type to filter diagnoses…" />
+          <CommandInput placeholder={t("addRecord.diseasePh2")} />
           <CommandList className="max-h-64">
-            <CommandEmpty>No match — pick the closest diagnosis.</CommandEmpty>
+            <CommandEmpty>{t("addRecord.diseaseEmpty")}</CommandEmpty>
             <CommandGroup>
               {DISEASES.map((d) => (
                 <CommandItem
@@ -104,16 +105,16 @@ export default function AddRecordPage() {
   const onSubmit = form.handleSubmit((values) => {
     createMutation.mutate(values, {
       onSuccess: (data) => {
-        toast.success("Record added", {
+        toast.success(t("addRecord.savedToast"), {
           description: data.isNewPatient
-            ? `${values.patientName} registered as a new patient · ID ${data.patientId}`
-            : `${values.patientName} · ${values.disease}`,
+            ? t("addRecord.savedNew", { name: values.patientName, id: data.patientId })
+            : t("addRecord.saved", { name: values.patientName, disease: values.disease }),
         });
         navigate("/records");
       },
       onError: (err) => {
         toast.error(
-          err instanceof ApiError ? err.message : "Could not save the record. Please try again."
+          err instanceof ApiError ? err.message : t("addRecord.failed")
         );
       },
     });
@@ -122,17 +123,17 @@ export default function AddRecordPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader
-        title="Add Patient Record"
-        description="Doctor only · records are timestamped today and appear instantly in patient history."
+        title={t("addRecord.title")}
+        description={t("addRecord.desc")}
       />
 
       <Card className="p-6">
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
           <div className="space-y-2">
-            <Label htmlFor="patient-name">Patient name</Label>
+            <Label htmlFor="patient-name">{t("addRecord.patientName")}</Label>
             <Input
               id="patient-name"
-              placeholder="Existing patient or a new name to register"
+              placeholder={t("addRecord.patientNamePh")}
               aria-invalid={Boolean(errors.patientName)}
               {...form.register("patientName")}
             />
@@ -164,7 +165,7 @@ export default function AddRecordPage() {
             <Textarea
               id="description"
               rows={3}
-              placeholder="Symptoms, vitals and findings from this visit…"
+              placeholder={t("addRecord.descriptionPh")}
               aria-invalid={Boolean(errors.description)}
               {...form.register("description")}
             />
@@ -183,7 +184,7 @@ export default function AddRecordPage() {
             <Textarea
               id="prescription"
               rows={3}
-              placeholder="Medication, dosage and follow-up advice…"
+              placeholder={t("addRecord.prescriptionPh")}
               aria-invalid={Boolean(errors.prescription)}
               {...form.register("prescription")}
             />
@@ -206,8 +207,8 @@ export default function AddRecordPage() {
                   if (st) form.setValue("state", st, { shouldValidate: true });
                 }}
               >
-                <SelectTrigger className="w-full" aria-label="Treatment city">
-                  <SelectValue placeholder="Select city" />
+                <SelectTrigger className="w-full" aria-label={t("addRecord.city")}>
+                  <SelectValue placeholder={t("addRecord.cityPh")} />
                 </SelectTrigger>
                 <SelectContent>
                   {CITIES.map((c) => (
@@ -229,8 +230,8 @@ export default function AddRecordPage() {
                 value={form.watch("state")}
                 onValueChange={(v) => form.setValue("state", v, { shouldValidate: true })}
               >
-                <SelectTrigger className="w-full" aria-label="State">
-                  <SelectValue placeholder="Select state" />
+                <SelectTrigger className="w-full" aria-label={t("addRecord.state")}>
+                  <SelectValue placeholder={t("addRecord.statePh")} />
                 </SelectTrigger>
                 <SelectContent>
                   {STATES.map((s) => (
@@ -255,10 +256,10 @@ export default function AddRecordPage() {
             <Button type="submit" disabled={createMutation.isPending}>
               {createMutation.isPending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden /> Saving…
+                  <Loader2 className="size-4 animate-spin" aria-hidden /> {t("common.saving")}
                 </>
               ) : (
-                "Save record"
+                t("addRecord.submit")
               )}
             </Button>
           </div>

@@ -4,20 +4,20 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/core/store/auth";
 import { useAppRouter, resolveRoute, routeTitle, setIntended } from "./index";
+import { useI18n, translate, currentLang } from "@/core/i18n";
 import { AuthLayout } from "@/shared/layouts/AuthLayout";
 import { AppShell } from "@/shared/layouts/AppShell";
 import { Button } from "@/components/ui/button";
 
 function NotFoundView({ onBack }: { onBack: () => void }) {
+  const { t } = useI18n();
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed px-6 py-20 text-center">
-      <p className="text-5xl font-semibold tabular-nums text-muted-foreground/40">404</p>
-      <h2 className="text-lg font-semibold">This page moved or the link is wrong</h2>
-      <p className="max-w-sm text-sm text-muted-foreground">
-        The record or event you followed may have been removed, or the URL was mistyped.
-      </p>
-      <Button onClick={onBack} className="mt-2">
-        Back to dashboard
+    <div className="flex flex-col items-center justify-center gap-3 rounded-panel border border-dashed px-6 py-20 text-center">
+      <p className="text-3xl font-medium tabular-nums text-muted-foreground">404</p>
+      <h2 className="text-xl font-medium leading-7">{t("notFound.title")}</h2>
+      <p className="max-w-sm text-sm leading-5 text-muted-foreground">{t("notFound.desc")}</p>
+      <Button onClick={onBack} variant="outline" className="mt-2">
+        {t("notFound.back")}
       </Button>
     </div>
   );
@@ -39,7 +39,9 @@ export function AppRouter() {
   useEffect(() => {
     if (token && isExpired()) {
       signOut();
-      toast.error("Session expired", { description: "Please sign in again." });
+      toast.error(translate(currentLang(), "errors.sessionExpiredTitle"), {
+        description: translate(currentLang(), "errors.sessionExpiredDesc"),
+      });
     }
   }, [token, path, isExpired, signOut]);
 
@@ -62,8 +64,8 @@ export function AppRouter() {
   useEffect(() => {
     if (guard.ok) return;
     if (guard.denied) {
-      toast.error("Doctors only", {
-        description: "That area is available to doctor accounts.",
+      toast.error(translate(currentLang(), "errors.doctorsOnly"), {
+        description: translate(currentLang(), "errors.doctorsOnlyDesc"),
       });
     } else if (guard.to === "/login" && match) {
       setIntended(`${path}${window.location.hash.includes("?") ? `?${window.location.hash.split("?")[1]}` : ""}`);
@@ -71,9 +73,10 @@ export function AppRouter() {
     navigate(guard.to ?? "/dashboard");
   }, [guard, navigate]);
 
-  // Keep the tab title and scroll position in sync with the route.
+  // Keep the tab title (in the UI language) and scroll position in sync with the route.
   useEffect(() => {
-    document.title = `${routeTitle(path)} · Saha w Afia`;
+    const lang = currentLang();
+    document.title = `${routeTitle(path)} · ${translate(lang, "common.appName")}`;
   }, [path]);
   useEffect(() => {
     window.scrollTo({ top: 0 });

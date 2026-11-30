@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ROUTES, type AppRoute, type RouteMatch } from "./routes";
+import { currentLang, translate } from "@/core/i18n";
+import { useAuthStore } from "@/core/store/auth";
 
 export interface RouterLocation {
   path: string;
@@ -39,8 +41,16 @@ export function resolveRoute(path: string): RouteMatch | null {
   return null;
 }
 
+/** Localized route title for the tab and the header bar. */
 export function routeTitle(path: string): string {
-  return resolveRoute(path)?.route.title ?? "Saha w Afia";
+  const route = resolveRoute(path)?.route;
+  const lang = currentLang();
+  if (!route) return translate(lang, "common.appName");
+  // patients call the records page "My records"
+  if (route.titleKey === "records.titleDoctor" && useAuthStore.getState().user?.role === "PATIENT") {
+    return translate(lang, "records.titlePatient");
+  }
+  return translate(lang, route.titleKey);
 }
 
 /** Hash-based router: keeps deep links (#/records/249874672148) shareable on a single page. */

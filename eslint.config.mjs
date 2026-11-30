@@ -27,6 +27,11 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     // Next.js rules
     "@next/next/no-img-element": "off",
     "@next/next/no-html-link-for-pages": "off",
+    // i18n guard: UI copy must go through t() — JSX text with 2+ consecutive letters is a hardcoded string
+    "no-restricted-syntax": ["warn", {
+      selector: "JSXText[value=/[A-Za-z\\u0600-\\u06FF]{2,}/]",
+      message: "Hardcoded UI text: move this string into src/core/i18n/en.ts and ar.ts and render it with t()."
+    }],
     
     // General JavaScript rules
     "prefer-const": "off",

@@ -1,69 +1,60 @@
 #!/usr/bin/env python3
-"""Generate a 1200x630 OG share card for Health & Beyond (purple brand gradient)."""
-from PIL import Image, ImageDraw, ImageFont
+"""Generate public/og-image.png (1200x630): warm paper, wordmark, the QR health card.
 
+The card is the real component: a crop of the landing-page screenshot passed as
+the first argument (scripts/unslop captures it with agent-browser). Text is set
+in IBM Plex Sans / Plex Sans Arabic (OFL) so the share card matches the app.
+"""
+import sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+OUT = "/home/z/my-project/public/og-image.png"
+PAGE = sys.argv[1] if len(sys.argv) > 1 else "/tmp/og-page.png"
+CARD_BOX = tuple(int(v) for v in sys.argv[2:6]) if len(sys.argv) >= 6 else (868, 271, 420, 431)
+
+TTF = "/tmp/unslop/fonts/ttf"
+PAPER, INK, INK2, MUTED, ACCENT = "#F7F5F0", "#1C1B18", "#4A463F", "#6A655D", "#1565C0"
 W, H = 1200, 630
-# Brand purple gradient (matches Tailwind brand classes: violet-700 → purple-ish)
-TOP = (91, 33, 182)      # #5b21b6 violet-800
-BOTTOM = (147, 51, 234)  # #9333ea purple-600
 
-img = Image.new("RGB", (W, H), TOP)
-d = ImageDraw.Draw(img)
-# vertical gradient
-for y in range(H):
-    t = y / H
-    r = int(TOP[0] + (BOTTOM[0] - TOP[0]) * t)
-    g = int(TOP[1] + (BOTTOM[1] - TOP[1]) * t)
-    b = int(TOP[2] + (BOTTOM[2] - TOP[2]) * t)
-    d.line([(0, y), (W, y)], fill=(r, g, b))
+sans = ImageFont.truetype(f"{TTF}/IBMPlexSans-Var.ttf", 40)
+try:  # variable font: narrow the width axis and pick SemiBold where supported
+    sans.set_variation_by_axes([100, 600])
+except Exception:
+    pass
+sans_body = ImageFont.truetype(f"{TTF}/IBMPlexSans-Var.ttf", 28)
+try:
+    sans_body.set_variation_by_axes([100, 400])
+except Exception:
+    pass
+arabic = ImageFont.truetype(f"{TTF}/IBMPlexSansArabic-SemiBold.ttf", 44, layout_engine=ImageFont.Layout.RAQM)
 
-# soft white glows
-glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-gd = ImageDraw.Draw(glow)
-gd.ellipse([100, -200, 700, 300], fill=(255, 255, 255, 28))
-gd.ellipse([800, 350, 1400, 900], fill=(255, 255, 255, 18))
-img = Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB")
+img = Image.new("RGB", (W, H), PAPER)
 d = ImageDraw.Draw(img)
 
-BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-f_title = ImageFont.truetype(BOLD, 88)
-f_sub = ImageFont.truetype(REG, 36)
-f_chip = ImageFont.truetype(REG, 26)
-f_heart = ImageFont.truetype(BOLD, 60)
+# --- the health card (real component) on the end side, with a soft neutral shadow
+page = Image.open(PAGE).convert("RGB")
+x, y, w, h = CARD_BOX
+pad = 28
+card = page.crop((x - pad, y - pad, x + w + pad, y + h + pad))
+# shadow from the card's own alpha-less rectangle
+shadow = Image.new("L", card.size, 0)
+ImageDraw.Draw(shadow).rounded_rectangle([pad, pad, pad + w, pad + h], radius=16, fill=140)
+shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+card_x, card_y = W - card.width - 64, (H - card.height) // 2
+img.paste(Image.new("RGB", card.size, (60, 56, 48)), (card_x, card_y + 10), shadow)
+img.paste(card, (card_x, card_y))
 
-# white rounded card icon with heart pulse symbol
-cx, cy = 600, 170
-d.rounded_rectangle([cx-70, cy-70, cx+70, cy+70], radius=28, fill=(255, 255, 255))
-hw = d.textbbox((0, 0), "♥", font=f_heart)
-d.text((cx - (hw[2]-hw[0])/2 - hw[0], cy - (hw[3]-hw[1])/2 - hw[1]), "♥", font=f_heart, fill=(91, 33, 182))
+# --- wordmark + glyph on the start side
+gx, gy = 72, 150
+d.rounded_rectangle([gx, gy, gx + 56, gy + 56], radius=12, fill=ACCENT)
+pulse = [(gx + 12, gy + 30), (gx + 22, gy + 30), (gx + 28, gy + 14), (gx + 38, gy + 44), (gx + 44, gy + 30), (gx + 46, gy + 30)]
+d.line(pulse, fill="white", width=5, joint="curve")
+d.text((gx + 72, gy + 4), "Saha w Afia", font=sans, fill=INK)
+d.text((gx + 72, gy + 50), "صحة وعافية", font=arabic, fill=MUTED, direction="rtl", language="ar")
 
-def center_text(text, font, y, fill=(255, 255, 255)):
-    bb = d.textbbox((0, 0), text, font=font)
-    d.text(((W - (bb[2]-bb[0]))/2 - bb[0], y), text, font=font, fill=fill)
+d.text((72, 268), "Your health record,", font=sans_body, fill=INK2)
+d.text((72, 306), "with you at every clinic", font=sans_body, fill=INK2)
+d.text((72, 370), "Records · Vaccinations · Nearby doctors · Arabic and English", font=ImageFont.truetype(f"{TTF}/IBMPlexSans-Var.ttf", 22), fill=MUTED)
 
-center_text("Saha w Afia", f_title, 270)
-center_text("Your health, beyond the clinic visit.", f_sub, 395)
-
-# chips
-chips = ["Medical records", "Vaccinations", "Nearby doctors", "Arabic · English"]
-chip_y = 480
-total = 0
-sp = 18
-widths = []
-for c in chips:
-    bb = d.textbbox((0, 0), c, font=f_chip)
-    widths.append(bb[2]-bb[0] + 48)
-    total += bb[2]-bb[0] + 48
-total += sp * (len(chips) - 1)
-x = (W - total) / 2
-for c, w in zip(chips, widths):
-    bb = d.textbbox((0, 0), c, font=f_chip)
-    h = bb[3] - bb[1]
-    d.rounded_rectangle([x, chip_y, x + w, chip_y + h + 36], radius=(h + 36)/2,
-                        outline=(255, 255, 255, 120), width=2, fill=(255, 255, 255, 12))
-    d.text((x + 24, chip_y + 18), c, font=f_chip, fill=(255, 255, 255))
-    x += w + sp
-
-img.save("/home/z/my-project/public/og-image.png", optimize=True)
-print("saved", img.size)
+img.save(OUT, optimize=True)
+print("saved", OUT, img.size)

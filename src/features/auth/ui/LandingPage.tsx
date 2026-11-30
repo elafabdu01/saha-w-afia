@@ -1,241 +1,264 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
-  FolderLock,
-  HeartPulse,
+  Check,
+  FileText,
   Languages,
   MapPinned,
-  QrCode,
-  ShieldCheck,
-  Stethoscope,
-  Syringe,
-  User,
   Megaphone,
+  Menu,
+  ShieldCheck,
+  Syringe,
+  UserCheck,
+  X,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAppRouter } from "@/core/router";
 import { useI18n } from "@/core/i18n";
+import { BrandMark } from "@/shared/components/Brand";
+import { HealthCard } from "@/shared/components/HealthCard";
 
-/** Full-bleed marketing page for signed-out visitors (route "/", fullBleed). */
+/** Fictional sample ID for the hero card (same 12-digit format as real cards). */
+const SAMPLE_FILE_NUMBER = "249874672148";
+const EASE = [0.2, 0, 0, 1] as const;
+
+/** Marketing page for signed-out visitors (route "/", fullBleed). */
 export default function LandingPage() {
   const { navigate } = useAppRouter();
   const { t, lang, setLang } = useI18n();
 
-  const stats = [
-    { value: "125+", label: t("landing.statPatients") },
-    { value: "10", label: t("landing.statDoctors") },
-    { value: "270+", label: t("landing.statRecords") },
-    { value: "18", label: t("landing.statStates") },
-  ];
-
-  const features = [
-    { icon: User, title: t("landing.f1t"), body: t("landing.f1d") },
-    { icon: Stethoscope, title: t("landing.f2t"), body: t("landing.f2d") },
-    { icon: ShieldCheck, title: t("landing.f3t"), body: t("landing.f3d") },
-    { icon: MapPinned, title: t("landing.f4t"), body: t("landing.f4d") },
-    { icon: Syringe, title: t("landing.f5t"), body: t("landing.f5d") },
-    { icon: Megaphone, title: t("landing.f6t"), body: t("landing.f6d") },
+  const list: Array<{ icon: LucideIcon; title: string; body: string }> = [
+    { icon: FileText, title: t("landing.listRecords"), body: t("landing.f1d") },
+    { icon: Syringe, title: t("landing.listVaccinations"), body: t("landing.f5d") },
+    { icon: MapPinned, title: t("landing.listDoctors"), body: t("landing.f4d") },
+    { icon: Megaphone, title: t("landing.listAwareness"), body: t("landing.f6d") },
   ];
 
   const steps = [
-    { n: 1, title: t("landing.how1t"), body: t("landing.how1d") },
-    { n: 2, title: t("landing.how2t"), body: t("landing.how2d") },
-    { n: 3, title: t("landing.how3t"), body: t("landing.how3d") },
+    { n: "01", title: t("landing.how1t"), body: t("landing.how1d") },
+    { n: "02", title: t("landing.how2t"), body: t("landing.how2d") },
+    { n: "03", title: t("landing.how3t"), body: t("landing.how3d") },
   ];
 
-  return (
-    <div className="bg-brand-gradient relative min-h-svh overflow-hidden text-white">
-      {/* decorative glow layers */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -top-24 start-1/4 size-[420px] rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute bottom-0 end-0 size-[520px] rounded-full bg-black/10 blur-3xl" />
-        <div className="absolute top-1/3 end-1/4 size-[260px] rounded-full bg-white/5 blur-2xl" />
-      </div>
+  const languageSwitch = (
+    <button
+      type="button"
+      onClick={() => setLang(lang === "en" ? "ar" : "en")}
+      className="inline-flex h-9 items-center gap-2 rounded-control px-3 text-sm text-body transition-colors hover:bg-accent hover:text-accent-foreground"
+    >
+      <Languages className="size-4" strokeWidth={1.5} aria-hidden />
+      {lang === "en" ? "العربية" : "English"}
+    </button>
+  );
 
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-white/15">
-            <HeartPulse className="size-5" aria-hidden />
-          </span>
-          <span className="text-lg font-semibold">{t("common.appName")}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-1.5 text-white hover:bg-white/10 hover:text-white"
-            onClick={() => setLang(lang === "en" ? "ar" : "en")}
-            aria-label={t("nav.language")}
-          >
-            <Languages className="size-4" aria-hidden />
-            {lang === "en" ? "العربية" : "English"}
-          </Button>
-          <Button
-            variant="ghost"
-            className="text-white hover:bg-white/10 hover:text-white"
-            onClick={() => navigate("/login")}
-          >
-            {t("landing.signIn")}
-          </Button>
+  return (
+    <div className="theme-paper min-h-svh bg-background text-foreground">
+      <header className="border-b">
+        <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-4 px-6 lg:px-8">
+          <BrandMark name={t("common.appName")} glyphClassName="size-5" className="[&_p]:text-base [&_p]:leading-6" />
+          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+            {languageSwitch}
+            <button
+              type="button"
+              onClick={() => navigate("/login")}
+              className="inline-flex h-9 items-center rounded-control px-3 text-sm text-body transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              {t("landing.signIn")}
+            </button>
+            <Button size="sm" className="ms-2" onClick={() => navigate("/register")}>
+              {t("landing.navCreate")}
+            </Button>
+          </nav>
+          <div className="flex items-center gap-1 md:hidden">
+            <Button size="sm" onClick={() => navigate("/register")}>
+              {t("landing.navCreate")}
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label={t("nav.openNav")}>
+                  <Menu className="size-[18px]" strokeWidth={1.5} aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => navigate("/login")}>{t("landing.signIn")}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLang(lang === "en" ? "ar" : "en")}>
+                  {lang === "en" ? "العربية" : "English"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-6 pb-24">
-        {/* Hero */}
-        <section className="pt-14 text-center sm:pt-20">
+      <main className="mx-auto w-full max-w-[1200px] px-6 lg:px-8">
+        {/* Hero: text on the start side, the health card on the end side */}
+        <section className="grid items-center gap-12 py-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:py-12">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.3, ease: EASE }}
           >
-            <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-tight text-balance sm:text-5xl">
+            <h1 className="text-4xl font-medium leading-10 md:text-5xl md:leading-[52px]">
               {t("landing.headline")}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base text-white/85 sm:text-lg">
-              {t("landing.sub")}
-            </p>
-
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
-                onClick={() => navigate("/register")}
-              >
-                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+            <p className="mt-5 max-w-[52ch] text-lg leading-7 text-body">{t("landing.sub")}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={() => navigate("/register")}>
+                {t("landing.ctaCreate")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="w-full border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+              <button
+                type="button"
                 onClick={() => navigate("/login")}
+                className="inline-flex h-10 items-center rounded-control px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
-                {t("landing.ctaHave")}
-              </Button>
+                {t("landing.signIn")}
+              </button>
             </div>
           </motion.div>
 
-          {/* stats strip */}
-          <motion.dl
-            initial={{ opacity: 0, y: 18 }}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4"
+            transition={{ duration: 0.3, ease: EASE, delay: 0.05 }}
+            className="w-full max-w-[420px] lg:justify-self-end"
           >
-            {stats.map((s) => (
-              <div
-                key={s.label}
-                className="rounded-2xl border border-white/15 bg-white/10 px-4 py-5 backdrop-blur"
-              >
-                <dt className="order-2 mt-1 block text-xs text-white/75">{s.label}</dt>
-                <dd className="order-1 text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</dd>
-              </div>
-            ))}
-          </motion.dl>
+            <HealthCard
+              floating
+              appName={t("common.appName")}
+              name={t("landing.samplePatientName")}
+              roleLabel={t("roles.patient")}
+              fileNumber={SAMPLE_FILE_NUMBER}
+              fileLabel={t("profile.idCard")}
+              bloodGroup="O+"
+              bloodGroupLabel={t("profile.bloodGroup")}
+              qrValue={SAMPLE_FILE_NUMBER}
+              cardIssued
+              pendingLabel={t("profile.cardPending")}
+              hint={t("profile.scanHint")}
+            />
+          </motion.div>
         </section>
 
-        {/* Features */}
-        <section className="mt-24" aria-labelledby="features-heading">
-          <div className="text-center">
-            <h2 id="features-heading" className="text-2xl font-semibold sm:text-3xl">
-              {t("landing.featuresTitle")}
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-white/80">{t("landing.featuresSub")}</p>
+        {/* Lead feature: private by default, with a real access-request row */}
+        <section aria-labelledby="lead-heading" className="grid items-center gap-10 border-t py-16 lg:grid-cols-2 lg:py-20">
+          <div>
+            <h2 id="lead-heading" className="text-2xl font-medium leading-8">{t("landing.leadTitle")}</h2>
+            <p className="mt-4 max-w-[48ch] text-base leading-6 text-body">{t("landing.leadBody")}</p>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-4 text-start sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f, i) => (
-              <motion.div
-                key={f.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
-                className="group rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur transition-colors hover:bg-white/10"
-              >
-                <span className="flex size-10 items-center justify-center rounded-xl bg-white/15 transition-transform group-hover:scale-105">
-                  <f.icon className="size-5" aria-hidden />
+          <div className="rounded-card border bg-card p-4 lg:ps-8" aria-label={t("landing.leadTitle")}>
+            <div className="flex flex-wrap items-center gap-3 rounded-card border bg-background p-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-muted text-muted-foreground">
+                <UserCheck className="size-4" strokeWidth={1.5} aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium leading-5">{t("landing.sampleDoctorName")}</p>
+                <p className="mt-1 text-xs leading-4 text-muted-foreground">
+                  {t("landing.sampleDoctorMeta")} · {t("landing.requestedAt")}
+                </p>
+                <p className="mt-1 text-sm leading-5 text-body">{t("landing.requestText", { doctor: t("landing.sampleDoctorName") })}</p>
+              </div>
+              <div className="flex w-full items-center gap-2 sm:w-auto" aria-hidden>
+                <span className="inline-flex h-8 flex-1 items-center justify-center gap-2 rounded-control border px-3 text-sm font-medium text-foreground sm:flex-none">
+                  <X className="size-4" strokeWidth={1.5} /> {t("requests.deny")}
                 </span>
-                <h3 className="mt-3 text-sm font-semibold">{f.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-white/80">{f.body}</p>
-              </motion.div>
+                <span className="inline-flex h-8 flex-1 items-center justify-center gap-2 rounded-control bg-primary px-3 text-sm font-medium text-primary-foreground sm:flex-none">
+                  <Check className="size-4" strokeWidth={1.5} /> {t("requests.approve")}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Everything else as a ruled list */}
+        <section aria-labelledby="features-heading" className="border-t py-16 lg:py-20">
+          <h2 id="features-heading" className="text-2xl font-medium leading-8">{t("landing.featuresTitle")}</h2>
+          <ul className="mt-8 grid gap-x-12 sm:grid-cols-2">
+            {list.map((f) => (
+              <li key={f.title} className="flex items-start gap-3 border-b py-4">
+                <f.icon className="mt-1 size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                <div>
+                  <h3 className="text-base font-medium leading-6">{f.title}</h3>
+                  <p className="mt-1 text-sm leading-5 text-body">{f.body}</p>
+                </div>
+              </li>
             ))}
+          </ul>
+
+          <div className="mt-12 grid gap-8 sm:grid-cols-2">
+            <div>
+              <h3 className="text-base font-medium leading-6">{t("landing.f1t")}</h3>
+              <p className="mt-1 text-sm leading-5 text-body">{t("landing.f1d")}</p>
+            </div>
+            <div>
+              <h3 className="text-base font-medium leading-6">{t("landing.f2t")}</h3>
+              <p className="mt-1 text-sm leading-5 text-body">{t("landing.f2d")}</p>
+            </div>
           </div>
         </section>
 
         {/* How it works */}
-        <section className="mt-24" aria-labelledby="how-heading">
-          <h2 id="how-heading" className="text-center text-2xl font-semibold sm:text-3xl">
-            {t("landing.howTitle")}
-          </h2>
-          <ol className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <section aria-labelledby="how-heading" className="border-t py-16 lg:py-20">
+          <h2 id="how-heading" className="text-2xl font-medium leading-8">{t("landing.howTitle")}</h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-0">
             {steps.map((s, i) => (
-              <motion.li
-                key={s.n}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="relative rounded-2xl border border-white/15 bg-white/5 p-5"
-              >
-                <span className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold tabular-nums">
-                  {s.n}
-                </span>
-                <h3 className="mt-3 text-sm font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-white/80">{s.body}</p>
-              </motion.li>
+              <li key={s.n} className={i > 0 ? "sm:border-s sm:ps-6" : "sm:pe-6"}>
+                <span className="font-mono text-sm leading-5 tabular-nums text-muted-foreground">{s.n}</span>
+                <h3 className="mt-3 text-base font-medium leading-6">{s.title}</h3>
+                <p className="mt-1 text-sm leading-5 text-body">{s.body}</p>
+              </li>
             ))}
           </ol>
         </section>
 
-        {/* CTA band */}
-        <section className="mt-24">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.45 }}
-            className="rounded-3xl border border-white/20 bg-white/10 p-8 text-center backdrop-blur sm:p-12"
-          >
-            <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white/15">
-              <QrCode className="size-6" aria-hidden />
-            </span>
-            <h2 className="mt-4 text-2xl font-semibold text-balance sm:text-3xl">
-              {t("landing.headline")}
-            </h2>
-            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                className="w-full bg-white text-[#5b21b6] shadow-lg hover:bg-white/90 sm:w-auto"
-                onClick={() => navigate("/register")}
-              >
-                {t("landing.ctaCreate")} <ArrowRight className="size-4" aria-hidden />
+        {/* Closing */}
+        <section className="border-t py-16 lg:py-20">
+          <div className="flex flex-col gap-6 rounded-panel border bg-card p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <h2 className="text-2xl font-medium leading-8">{t("landing.closingTitle")}</h2>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={() => navigate("/register")}>
+                {t("landing.ctaCreate")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="w-full border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white sm:w-auto"
+              <button
+                type="button"
                 onClick={() => navigate("/login")}
+                className="inline-flex h-10 items-center rounded-control px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
-                <FolderLock className="size-4" aria-hidden /> {t("landing.ctaHave")}
-              </Button>
+                {t("landing.signIn")}
+              </button>
             </div>
-          </motion.div>
+          </div>
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-white/15">
-        <div className="mx-auto max-w-6xl px-6 py-8">
-          <p className="text-center text-xs text-white/70">
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted-foreground lg:px-8">
+          <span>{t("common.appName")}</span>
+          <nav aria-label="Footer" className="flex items-center gap-1">
             <button
               type="button"
-              className="underline underline-offset-2 hover:text-white"
-              onClick={() => navigate("/register")}
+              onClick={() => navigate("/login")}
+              className="inline-flex h-9 items-center rounded-control px-3 text-foreground transition-colors hover:bg-accent"
             >
-              {t("landing.footerLink")}
-            </button>{" "}
-            {t("landing.footerLink2")}
-          </p>
+              {t("landing.signIn")}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/register")}
+              className="inline-flex h-9 items-center rounded-control px-3 text-foreground transition-colors hover:bg-accent"
+            >
+              {t("landing.navCreate")}
+            </button>
+            {languageSwitch}
+          </nav>
         </div>
       </footer>
     </div>

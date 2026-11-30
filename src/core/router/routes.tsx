@@ -17,7 +17,8 @@ import DoctorsPage from "@/features/doctors/ui/DoctorsPage";
 
 export interface AppRoute {
   path: string;
-  title: string;
+  /** i18n key for the tab / header title (resolved per language). */
+  titleKey: string;
   /** When set, only these roles may open the route. */
   roles?: Role[];
   /** Open without a session (login / register / landing). */
@@ -37,17 +38,17 @@ export interface RouteMatch {
  * /records/new wins over /records/:patientId.
  */
 export const ROUTES: AppRoute[] = [
-  { path: "/", title: "Saha w Afia", public: true, fullBleed: true, element: <LandingPage /> },
-  { path: "/login", title: "Sign in", public: true, element: <LoginPage /> },
-  { path: "/register", title: "Create account", public: true, element: <RegisterPage /> },
-  { path: "/dashboard", title: "Dashboard", element: <DashboardPage /> },
-  { path: "/records/new", title: "Add Patient Record", roles: ["DOCTOR"], element: <AddRecordPage /> },
-  { path: "/records", title: "Patient Records", element: <RecordsPage /> },
-  { path: "/records/:patientId", title: "Patient Records", element: <RecordsPage /> },
-  { path: "/scan", title: "Scan Patient QR", roles: ["DOCTOR"], element: <ScanPage /> },
-  { path: "/campaigns", title: "Awareness Campaigns", element: <CampaignsPage /> },
-  { path: "/doctors", title: "Doctors Nearby", element: <DoctorsPage /> },
-  { path: "/notifications", title: "Notifications", element: <NotificationsPage /> },
-  { path: "/events/:id", title: "Health Event", element: <EventDetailPage /> },
-  { path: "/profile", title: "My Profile", element: <ProfilePage /> },
+  { path: "/", titleKey: "common.appName", public: true, fullBleed: true, element: <LandingPage /> },
+  { path: "/login", titleKey: "common.signIn", public: true, element: <LoginPage /> },
+  { path: "/register", titleKey: "register.submit", public: true, element: <RegisterPage /> },
+  { path: "/dashboard", titleKey: "dashboard.title", element: <DashboardPage /> },
+  { path: "/records/new", titleKey: "addRecord.title", roles: ["DOCTOR"], element: <AddRecordPage /> },
+  { path: "/records", titleKey: "records.titleDoctor", element: <RecordsPage /> },
+  { path: "/records/:patientId", titleKey: "records.titleDoctor", element: <RecordsPage /> },
+  { path: "/scan", titleKey: "scan.title", roles: ["DOCTOR"], element: <ScanPage /> },
+  { path: "/campaigns", titleKey: "campaigns.title", element: <CampaignsPage /> },
+  { path: "/doctors", titleKey: "doctors.title", element: <DoctorsPage /> },
+  { path: "/notifications", titleKey: "notifications.title", element: <NotificationsPage /> },
+  { path: "/events/:id", titleKey: "events.detail", element: <EventDetailPage /> },
+  { path: "/profile", titleKey: "profile.title", element: <ProfilePage /> },
 ];

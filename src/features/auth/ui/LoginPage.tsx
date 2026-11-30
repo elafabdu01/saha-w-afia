@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Eye,
   EyeOff,
-  HeartPulse,
   Loader2,
   Lock,
   Mail,
@@ -20,8 +19,12 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useI18n, apiErrorText } from "@/core/i18n";
 import { takeIntended, useAppRouter } from "@/core/router";
+import { BrandMark } from "@/shared/components/Brand";
 import { useLogin } from "../hooks";
 import { makeLoginSchema, type LoginInput } from "../api";
+
+/** Demo credentials are opt-in: set NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true for local demos only. */
+const SHOW_DEMO_ACCOUNTS = process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true";
 
 const DEMO_ACCOUNTS = [
   {
@@ -86,22 +89,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="rounded-2xl border bg-card/95 p-6 shadow-xl backdrop-blur sm:p-8">
-      <div className="flex items-center gap-3">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md">
-          <HeartPulse className="size-6" aria-hidden />
-        </span>
-        <div className="leading-tight">
-          <h1 className="text-xl font-semibold">{t("login.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("login.subtitle")}</p>
+    <div className="rounded-panel border bg-card p-6 sm:p-8">
+      <div className="flex flex-col gap-4">
+        <BrandMark name={t("common.appName")} glyphClassName="size-5" />
+        <div>
+          <h1 className="text-2xl font-medium leading-8">{t("common.signIn")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("login.subtitle")}</p>
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+      <form onSubmit={onSubmit} className="mt-6 space-y-5" noValidate>
         {/* Role segmented control */}
         <fieldset>
           <legend className="sr-only">{t("login.accountType")}</legend>
-          <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1" role="group" aria-label={t("login.accountType")}>
+          <div className="grid grid-cols-2 gap-1 rounded-control bg-muted p-0.5" role="group" aria-label={t("login.accountType")}>
             {(["DOCTOR", "PATIENT"] as const).map((r) => {
               const active = role === r;
               return (
@@ -114,10 +115,10 @@ export default function LoginPage() {
                     setServerError(null);
                   }}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-ring",
+                    "flex h-8 items-center justify-center gap-2 rounded-control border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                     active
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? "border-border bg-card text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r === "DOCTOR" ? (
@@ -183,8 +184,8 @@ export default function LoginPage() {
           ) : null}
         </div>
 
-        {serverError ? (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          {serverError ? (
+          <p role="alert" className="rounded-control bg-destructive/10 px-3 py-2 text-xs text-destructive">
             {serverError}
           </p>
         ) : null}
@@ -200,21 +201,22 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <div className="mt-6 rounded-xl border bg-muted/40 p-4">
-        <p className="text-xs font-medium">{t("login.demoTitle")}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{t("login.demoHint")}</p>
+      {SHOW_DEMO_ACCOUNTS ? (
+      <div className="mt-6 rounded-control border bg-muted/40 p-4">
+        <p className="text-xs font-medium leading-4">{t("login.demoTitle")}</p>
+        <p className="mt-1 text-xs leading-4 text-muted-foreground">{t("login.demoHint")}</p>
         <ul className="mt-3 space-y-2">
           {DEMO_ACCOUNTS.map((account) => (
             <li
               key={account.email}
-              className="flex items-center justify-between gap-3 rounded-lg bg-background px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-control bg-background px-3 py-2"
             >
               <div className="min-w-0">
-                <p className="text-xs font-medium">
+                <p className="text-xs font-medium leading-4">
                   {t(account.labelKey)}
-                  <span className="ms-2 font-mono text-[11px] text-muted-foreground">{account.email}</span>
+                  <span className="ms-2 font-mono text-xs text-muted-foreground">{account.email}</span>
                 </p>
-                <p className="font-mono text-[11px] text-muted-foreground">{account.password}</p>
+                <p className="font-mono text-xs leading-4 text-muted-foreground">{account.password}</p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => fillDemo(account)}>
                 {t("login.use")}
@@ -223,6 +225,7 @@ export default function LoginPage() {
           ))}
         </ul>
       </div>
+      ) : null}
     </div>
   );
 }

@@ -47,7 +47,7 @@ export function exportRecordsCsv(rows: MedicalRecord[]) {
   const csv = Papa.unparse({ fields: [...COLUMNS], data: rows.map(toRow) });
   download(
     new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    `health-beyond-records-${stamp()}.csv`
+    `saha-w-afia-records-${stamp()}.csv`
   );
 }
 
@@ -69,5 +69,5 @@ export function exportRecordsPdf(rows: MedicalRecord[], scopeLabel = "All patien
     styles: { fontSize: 8, cellPadding: 6 },
     headStyles: { fillColor: [25, 118, 210] },
   });
-  doc.save(`health-beyond-records-${stamp()}.pdf`);
+  doc.save(`saha-w-afia-records-${stamp()}.pdf`);
 }

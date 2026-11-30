@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/core/errors/api-error";
+import { useI18n, useLocalNames } from "@/core/i18n";
 import { useAppRouter } from "@/core/router";
 import { formatDateLong } from "@/core/utils/format";
 import { ErrorState } from "@/shared/components/ErrorState";
@@ -15,6 +16,8 @@ import { useEvent } from "../hooks";
 
 export default function EventDetailPage() {
   const { params, navigate } = useAppRouter();
+  const { t } = useI18n();
+  const { city: cityName } = useLocalNames();
   const eventId = typeof params.id === "string" ? params.id : undefined;
   const { data: event, isLoading, isError, error } = useEvent(eventId);
   const [copied, setCopied] = useState(false);
@@ -24,10 +27,10 @@ export default function EventDetailPage() {
     try {
       await navigator.clipboard.writeText(event.address);
       setCopied(true);
-      toast.success("Address copied", { description: event.address });
+      toast.success(t("events.addressCopied"), { description: event.address });
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      toast.error("Copy failed", { description: "Your browser blocked clipboard access." });
+      toast.error(t("events.copyFailed"), { description: t("events.copyFailedDesc") });
     }
   };
 
@@ -35,7 +38,7 @@ export default function EventDetailPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <Button variant="ghost" size="sm" onClick={() => navigate("/notifications?tab=events")}>
-          <ArrowLeft className="size-4" aria-hidden /> Back to events
+          <ArrowLeft className="size-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden /> {t("events.backToEvents")}
         </Button>
       </div>
 
@@ -43,8 +46,8 @@ export default function EventDetailPage() {
         <ErrorState
           title={
             error instanceof ApiError && error.code === "EVENT_NOT_FOUND"
-              ? "This event no longer exists"
-              : "Couldn't load this event"
+              ? t("events.notFoundTitle")
+              : t("events.couldntLoad")
           }
           description={error instanceof ApiError ? error.message : undefined}
           onRetry={() => navigate("/notifications?tab=events")}
@@ -61,38 +64,36 @@ export default function EventDetailPage() {
         </Card>
       ) : (
         <Card className="p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Badge variant="secondary" className="font-normal">
               {event.organizer}
             </Badge>
-            <Badge variant="outline" className="font-normal tabular-nums">
-              {event.city}
-            </Badge>
+            <span className="text-xs tabular-nums text-muted-foreground">{cityName(event.city)}</span>
           </div>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight">{event.title}</h1>
+          <h1 className="mt-4 text-2xl font-medium leading-8">{event.title}</h1>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Badge variant="outline" className="gap-1.5 font-normal">
-              <MapPin className="size-3.5" aria-hidden /> {formatDateLong(event.date)}
-            </Badge>
-            <Badge variant="outline" className="gap-1.5 font-normal tabular-nums">
-              <Clock className="size-3.5" aria-hidden /> {event.time}
-            </Badge>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-body">
+            <span className="inline-flex items-center gap-2 tabular-nums">
+              <MapPin className="size-4" strokeWidth={1.5} aria-hidden /> {formatDateLong(event.date)}
+            </span>
+            <span className="inline-flex items-center gap-2 tabular-nums">
+              <Clock className="size-4" strokeWidth={1.5} aria-hidden /> {event.time}
+            </span>
           </div>
 
-          <p className="mt-6 leading-relaxed text-muted-foreground">{event.description}</p>
+          <p className="mt-6 text-base leading-6 text-body">{event.description}</p>
 
-          <div className="mt-6 rounded-xl border bg-muted/40 p-4">
-            <p className="text-xs font-medium text-muted-foreground">Venue</p>
-            <p className="mt-1 text-sm font-medium">{event.address}</p>
+          <div className="mt-6 rounded-card border bg-muted/40 p-4">
+            <p className="text-xs leading-4 text-muted-foreground">{t("events.venue")}</p>
+            <p className="mt-1 text-sm font-medium leading-5">{event.address}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={copyAddress}>
                 {copied ? (
-                  <Check className="size-4 text-emerald-600" aria-hidden />
+                  <Check className="size-4 text-success" strokeWidth={1.5} aria-hidden />
                 ) : (
-                  <Copy className="size-4" aria-hidden />
+                  <Copy className="size-4" strokeWidth={1.5} aria-hidden />
                 )}
-                Copy address
+                {t("events.copyAddress")}
               </Button>
               <Button variant="outline" size="sm" asChild>
                 <a
@@ -100,7 +101,7 @@ export default function EventDetailPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <ExternalLink className="size-4" aria-hidden /> Open in Maps
+                  <ExternalLink className="size-4" strokeWidth={1.5} aria-hidden /> {t("events.openMaps")}
                 </a>
               </Button>
             </div>

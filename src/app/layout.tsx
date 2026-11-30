@@ -1,32 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { plexSans, plexArabic, plexMono } from "@/fonts/plex";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Saha w Afia — Your health, beyond the clinic visit",
+  title: "Saha w Afia — Your health record, with you at every clinic",
   description:
-    "Track medical records, find doctors and health events near you across Sudan, and follow your vaccinations — all in one secure place, in Arabic and English.",
+    "Keep your medical history, vaccinations and doctor access in one file. A doctor opens it with your QR card, and only after you approve — in Arabic and English.",
   applicationName: "Saha w Afia",
   keywords: [
     "health records", "Sudan", "medical records", "vaccination tracker",
     "find doctors", "patient platform", "صحة", "السودان", "سجلات طبية",
   ],
-  icons: { icon: "/health-beyond.svg" },
+  icons: { icon: "/favicon.svg" },
   openGraph: {
     title: "Saha w Afia",
     description:
-      "Your health file, always with you: records, vaccinations, nearby doctors and health events across Sudan — private by default, in Arabic and English.",
+      "Your health record, with you at every clinic: records, vaccinations, nearby doctors across Sudan — private by default, in Arabic and English.",
     type: "website",
     siteName: "Saha w Afia",
     locale: "en",
@@ -36,15 +26,15 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Saha w Afia",
     description:
-      "Track medical records, vaccinations and nearby doctors across Sudan — private by default.",
+      "Records, vaccinations and nearby doctors across Sudan — private by default.",
     images: ["/og-image.png"],
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1012" },
   ],
 };
 
@@ -56,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+        className={`${plexSans.variable} ${plexArabic.variable} ${plexMono.variable} antialiased bg-background text-foreground`}
       >
         <Providers>{children}</Providers>
       </body>

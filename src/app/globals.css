@@ -3,11 +3,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ---------------------------------------------------------------------------
+   Design tokens — one tinted neutral ramp (graphite), three text roles, one accent.
+   Values per the unslop spec §3.1; keep the shadcn variable names.
+--------------------------------------------------------------------------- */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-text-2: var(--text-2);
+  --color-body: var(--text-2);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+
+  --font-sans: var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -16,11 +32,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -37,134 +48,174 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  /* radii: chip 6 · control 8 · card 12 · panel 16 */
+  --radius-sm: var(--radius-chip);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-panel);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-chip: 6px;
+
+  /* one easing curve, one fast duration for every transition-* utility */
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease);
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  /* Health & Beyond brand: Material-style blue (#2196F3 family), darkened to #1976d2
-     so white text on primary clears WCAG AA. */
-  --primary: #1976d2;
-  --primary-foreground: #ffffff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #2196f3;
-  --chart-1: #2196f3;
-  --chart-2: #22c55e;
-  --chart-3: #ef4444;
-  --chart-4: #eab308;
-  --chart-5: #a855f7;
-  --sidebar: #f8fafc;
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #1976d2;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2196f3;
+  /* neutral ramp: graphite (app) */
+  --background: #FAFAFA;
+  --foreground: #18181B;
+  --card: #FFFFFF;
+  --card-foreground: #18181B;
+  --popover: #FFFFFF;
+  --popover-foreground: #18181B;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F5;
+  --muted-foreground: #686870;
+  --accent: #F4F4F5;
+  --accent-foreground: #18181B;
+  --text-2: #52525B;
+  --border: rgb(24 24 27 / 0.09);
+  --input: #8F8F98;
+
+  /* one accent (Material blue, the colour the code already documented) */
+  --primary: #1565C0;
+  --primary-foreground: #FFFFFF;
+  --ring: #1565C0;
+
+  /* semantic: used only for meaning */
+  --success: #2E7D32;
+  --danger: #C62828;
+  --warning: #9A5B00;
+  --destructive: var(--danger);
+
+  /* heatmap: one hue, 4 steps */
+  --heat-0: #F4F4F5;
+  --heat-1: #DCE9F7;
+  --heat-2: #A9C8EC;
+  --heat-3: #5F9AD6;
+  --heat-4: #1565C0;
+
+  --radius: 12px;
+
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #18181B;
+  --sidebar-primary: #1565C0;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F4F4F5;
+  --sidebar-accent-foreground: #18181B;
+  --sidebar-border: rgb(24 24 27 / 0.09);
+  --sidebar-ring: #1565C0;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-enter: 300ms;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #64b5f6;
-  --primary-foreground: #0d2b45;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: #64b5f6;
-  --chart-1: #64b5f6;
-  --chart-2: #4ade80;
-  --chart-3: #f87171;
-  --chart-4: #facc15;
-  --chart-5: #c084fc;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #64b5f6;
-  --sidebar-primary-foreground: #0d2b45;
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: #64b5f6;
+  --background: #0F1012;
+  --foreground: #F4F4F5;
+  --card: #16171A;
+  --card-foreground: #F4F4F5;
+  --popover: #16171A;
+  --popover-foreground: #F4F4F5;
+  --secondary: #1E2024;
+  --secondary-foreground: #F4F4F5;
+  --muted: #1E2024;
+  --muted-foreground: #A1A1AA;
+  --accent: #1E2024;
+  --accent-foreground: #F4F4F5;
+  --text-2: #C4C4CA;
+  --border: rgb(250 250 250 / 0.09);
+  --input: #6B6C74;
+  --primary: #64B5F6;
+  --primary-foreground: #0D2B45;
+  --ring: #64B5F6;
+  --success: #66BB6A;
+  --danger: #EF9A9A;
+  --warning: #FFB74D;
+  --heat-0: #1E2024;
+  --heat-1: #1B2A3A;
+  --heat-2: #234A72;
+  --heat-3: #2F6FAE;
+  --heat-4: #64B5F6;
+  --sidebar: #0F1012;
+  --sidebar-foreground: #F4F4F5;
+  --sidebar-primary: #64B5F6;
+  --sidebar-primary-foreground: #0D2B45;
+  --sidebar-accent: #1E2024;
+  --sidebar-accent-foreground: #F4F4F5;
+  --sidebar-border: rgb(250 250 250 / 0.09);
+  --sidebar-ring: #64B5F6;
+}
+
+/* Public pages (landing, login, register) tint the ramp toward paper. */
+.theme-paper {
+  --background: #F7F5F0;
+  --foreground: #1C1B18;
+  --card: #FFFFFF;
+  --muted: #EFEBE3;
+  --muted-foreground: #6A655D;
+  --text-2: #4A463F;
+  --border: rgb(28 27 24 / 0.1);
+  --primary: #1565C0;
+}
+.dark .theme-paper {
+  /* paper does not exist in dark: fall back to the app dark ramp */
+  --background: #0F1012;
+  --foreground: #F4F4F5;
+  --card: #16171A;
+  --muted: #1E2024;
+  --muted-foreground: #A1A1AA;
+  --text-2: #C4C4CA;
+  --border: rgb(250 250 250 / 0.09);
+  --primary: #64B5F6;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* one icon set, one stroke */
+  svg.lucide {
+    stroke-width: 1.5;
   }
 }
 
 @layer utilities {
-  /* Purple-to-blue brand gradient from the original app's visual language */
-  .bg-brand-gradient {
-    background-image: linear-gradient(135deg, #7c3aed 0%, #2196f3 100%);
-  }
-  .text-brand-gradient {
-    background-image: linear-gradient(135deg, #7c3aed 0%, #2196f3 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
   .scrollbar-slim {
     scrollbar-width: thin;
-    scrollbar-color: oklch(0.7 0 0 / 35%) transparent;
+    scrollbar-color: rgb(24 24 27 / 35%) transparent;
   }
   .scrollbar-slim::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   .scrollbar-slim::-webkit-scrollbar-thumb {
-    background: oklch(0.7 0 0 / 35%);
+    background: rgb(24 24 27 / 35%);
     border-radius: 9999px;
   }
 }
 
 /* ---------- Arabic (RTL) typography ---------- */
-/* Bundled Noto Sans Arabic variable font — works fully offline. */
-@font-face {
-  font-family: "Noto Sans Arabic";
-  src: url("/fonts/noto-arabic-var.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-html[lang="ar"] body {
-  --font-geist-sans: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+/* IBM Plex Sans Arabic is the second family in --font-sans; the browser falls
+   through to it for Arabic glyphs automatically. Letter-spacing is always 0. */
+html[lang="ar"] * {
   letter-spacing: 0 !important;
 }
+html[lang="ar"] body {
+  font-family: var(--font-plex-arabic), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+}
 html[lang="ar"] .font-mono {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
   direction: ltr;
-  unicode-bidi: embed;
+  unicode-bidi: isolate;
 }
