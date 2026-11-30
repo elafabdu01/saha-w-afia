@@ -5,10 +5,12 @@ import dynamic from "next/dynamic";
 import type { Role } from "@/core/model";
 
 /**
- * Each route is its own chunk. The signed-out landing must not download the
+ * Every signed-in route is its own chunk, so the landing never downloads the
  * dashboard (Recharts), the records table (TanStack) or the QR scanner (ZXing).
+ * The landing itself stays eager: it is the one page that must server-render
+ * its full markup for crawlers and first paint.
  */
-const LandingPage = dynamic(() => import("@/features/auth/ui/LandingPage"));
+import LandingPage from "@/features/auth/ui/LandingPage";
 const LoginPage = dynamic(() => import("@/features/auth/ui/LoginPage"));
 const RegisterPage = dynamic(() => import("@/features/auth/ui/RegisterPage"));
 const DashboardPage = dynamic(() => import("@/features/dashboard/ui/DashboardPage"));
