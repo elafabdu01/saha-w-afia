@@ -46,14 +46,23 @@ export async function api<T>(
   }
 
   if (res.status === 401) {
+    // 401 has two very different meanings: an expired session on a
+    // protected route, or a rejected login attempt. Only the first should
+    // sign the user out; the second must surface the server's real error
+    // code (INVALID_CREDENTIALS) so the form can show it.
+    const json: unknown = await res.json().catch(() => null);
+    const body = (json ?? {}) as { error?: string; message?: string };
+    const code = body.error ?? "UNKNOWN";
     const wasAuthed = Boolean(useAuthStore.getState().token);
-    if (wasAuthed) {
+    const sessionStyle = code === "AUTH_REQUIRED" || code === "AUTH" || code === "UNKNOWN";
+    if (wasAuthed && sessionStyle) {
       useAuthStore.getState().signOut();
       toast.error("Session expired", {
         description: "Your session has expired. Please sign in again.",
       });
+      throw new ApiError("AUTH", "Your session has expired. Please sign in again.", 401);
     }
-    throw new ApiError("AUTH", "Your session has expired. Please sign in again.", 401);
+    throw new ApiError(code, friendlyMessage(code, body.message), 401);
   }
 
   const json: unknown = await res.json().catch(() => null);

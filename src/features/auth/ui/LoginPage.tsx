@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AlertCircle,
   Eye,
   EyeOff,
   Loader2,
@@ -131,7 +132,14 @@ export default function LoginPage() {
               );
             })}
           </div>
-          {errors.role ? <p className="mt-1 text-xs text-destructive">{errors.role.message}</p> : null}
+          {errors.role ? (
+            <div
+              role="alert"
+              className="rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-4 text-destructive"
+            >
+              {errors.role.message}
+            </div>
+          ) : null}
         </fieldset>
 
         <div className="space-y-2">
@@ -149,9 +157,12 @@ export default function LoginPage() {
             />
           </div>
           {errors.email ? (
-            <p className="text-xs text-destructive" role="alert">
+            <div
+              role="alert"
+              className="rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-4 text-destructive"
+            >
               {errors.email.message}
-            </p>
+            </div>
           ) : null}
         </div>
 
@@ -178,16 +189,23 @@ export default function LoginPage() {
             </button>
           </div>
           {errors.password ? (
-            <p className="text-xs text-destructive" role="alert">
+            <div
+              role="alert"
+              className="rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-4 text-destructive"
+            >
               {errors.password.message}
-            </p>
+            </div>
           ) : null}
         </div>
 
           {serverError ? (
-          <p role="alert" className="rounded-control bg-destructive/10 px-3 py-2 text-xs text-destructive">
-            {serverError}
-          </p>
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-xs leading-4 text-destructive"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{serverError}</span>
+          </div>
         ) : null}
 
         <Button type="submit" className="w-full" disabled={loginMutation.isPending}>

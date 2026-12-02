@@ -11,33 +11,37 @@ export const dynamic = "force-dynamic";
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] as const;
 
 const sharedFields = {
-  name: z.string().trim().min(3, "Name must be 3-80 characters").max(80),
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  phone: z.string().trim().min(6, "Phone number is required"),
-  city: z.string().trim().min(2, "City is required"),
+  name: z.string().trim().min(1, "Please enter your full name").min(3, "Name must be at least 3 characters").max(80, "Name is too long (80 characters max)"),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Please enter your email address")
+    .refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Please enter a valid email address, like name@example.com"),
+  password: z.string().min(1, "Please choose a password").min(8, "Password must be at least 8 characters"),
+  phone: z.string().trim().min(1, "Please enter your phone number").min(6, "Phone number looks too short"),
+  city: z.string().trim().min(1, "Please select your city"),
 };
 
 const registerSchema = z.discriminatedUnion("role", [
   z.object({
     ...sharedFields,
     role: z.literal("DOCTOR"),
-    state: z.string().trim().min(2, "State is required"),
-    qualification: z.string().trim().min(2, "Qualification is required").max(80),
-    specialization: z.string().trim().min(2, "Specialization is required").max(60),
-    hospital: z.string().trim().min(2, "Hospital/clinic is required").max(80),
+    state: z.string().trim().min(1, "Please select your state"),
+    qualification: z.string().trim().min(1, "Please enter your medical qualification").min(2).max(80),
+    specialization: z.string().trim().min(1, "Please enter your specialization").min(2).max(60),
+    hospital: z.string().trim().min(1, "Please enter your hospital or clinic").min(2).max(80),
     yearsExperience: z.coerce
-      .number()
-      .int("Years must be a whole number")
-      .min(0, "Years cannot be negative")
-      .max(70, "Years must be 70 or fewer"),
+      .number({ message: "Years of experience must be a number" })
+      .int("Years of experience must be a whole number")
+      .min(0, "Years of experience cannot be negative")
+      .max(70, "Years of experience must be 70 or fewer"),
   }),
   z.object({
     ...sharedFields,
     role: z.literal("PATIENT"),
-    state: z.string().trim().min(2, "State is required"),
+    state: z.string().trim().min(1, "Please select your state"),
     bloodGroup: z.enum(BLOOD_GROUPS, { message: "Select a blood group" }),
-    dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD"),
+    dob: z.string().min(1, "Please enter your date of birth").regex(/^\d{4}-\d{2}-\d{2}$/, "Enter your date of birth as YYYY-MM-DD"),
   }),
 ]);
 

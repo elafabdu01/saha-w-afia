@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  AlertCircle,
+  AlertTriangle,
   ArrowRight,
   Building2,
   CalendarDays,
@@ -50,6 +52,7 @@ export default function RegisterPage() {
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(makeRegisterSchema(t)),
+    mode: "onTouched",
     defaultValues: {
       role: "PATIENT",
       name: "",
@@ -71,6 +74,9 @@ export default function RegisterPage() {
   /** Union form: role-specific fields need a permissive error lookup. */
   const roleError = (key: string) =>
     (errors as Record<string, { message?: string } | undefined>)[key]?.message;
+  /** Red summary box: shown once a submit failed and the form is still invalid. */
+  const errorCount = Object.keys(errors).length;
+  const showSummary = form.formState.isSubmitted && errorCount > 0;
 
   const onSubmit = form.handleSubmit((values) => {
     setServerError(null);
@@ -138,6 +144,24 @@ export default function RegisterPage() {
             })}
           </div>
         </fieldset>
+
+        {showSummary ? (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="flex items-start gap-3 rounded-control border border-destructive/40 bg-destructive/10 px-4 py-3"
+          >
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
+            <div>
+              <p className="text-sm font-medium leading-5 text-destructive">
+                {t("register.fixTitle")}
+              </p>
+              <p className="mt-0.5 text-xs leading-4 text-destructive">
+                {t("register.fixCount", { count: errorCount })}
+              </p>
+            </div>
+          </div>
+        ) : null}
 
         <Field label={t("register.fullName")} error={errors.name?.message as string | undefined}>
           <div className="relative">
@@ -217,6 +241,7 @@ export default function RegisterPage() {
               )}
             </button>
           </div>
+          <p className="text-xs leading-4 text-muted-foreground">{t("register.vPasswordHint")}</p>
         </Field>
 
         {role === "DOCTOR" ? (
@@ -368,12 +393,13 @@ export default function RegisterPage() {
         </div>
 
         {serverError ? (
-          <p
+          <div
             role="alert"
-            className="rounded-control bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="flex items-start gap-2 rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-xs leading-4 text-destructive"
           >
-            {serverError}
-          </p>
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{serverError}</span>
+          </div>
         ) : null}
 
         <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
@@ -417,9 +443,12 @@ function Field({
       <Label>{label}</Label>
       {children}
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <div
+          role="alert"
+          className="rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-4 text-destructive"
+        >
           {error}
-        </p>
+        </div>
       ) : null}
     </div>
   );
