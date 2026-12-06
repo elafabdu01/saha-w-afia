@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Slide 14 — Recharts</title>
+<link rel="stylesheet" href="global.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  body{margin:0;background:var(--bg)}
+  .dep-name{font-family:var(--font-heading);font-size:40px;font-weight:700;letter-spacing:-0.015em;line-height:1.08;color:var(--ink)}
+  .role-tag{font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--primary)}
+  .idx-num{font-family:var(--font-num);font-size:26px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .icon-circle{width:36px;height:36px;border-radius:999px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .icon-sq{width:38px;height:38px;border-radius:10px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="slide flex flex-col" style="padding:44px 56px 36px">
+
+  <!-- dependency header pattern -->
+  <header class="shrink-0">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex gap-2">
+          <span class="chip chip-blue">recharts ^2.15.4</span>
+        </div>
+        <h1 class="dep-name mt-4">Recharts</h1>
+        <div class="flex items-center gap-3 mt-3">
+          <div class="accent-bar" style="height:3px;width:36px"></div>
+          <span class="role-tag">CHARTS THAT ANSWER QUESTIONS</span>
+        </div>
+      </div>
+      <div class="text-right pt-1 shrink-0">
+        <div class="idx-num">08 <span style="color:var(--ink-3);font-weight:500">/ 12</span></div>
+        <div style="font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink-2);margin-top:6px">DEPENDENCY</div>
+      </div>
+    </div>
+    <div class="rule mt-5"></div>
+  </header>
+
+  <!-- body -->
+  <main class="flex-1 flex gap-8 mt-6 min-h-0">
+
+    <!-- left: why this choice -->
+    <section class="panel shrink-0 flex flex-col" style="width:470px;padding:20px 22px">
+      <div class="kicker">Why this choice</div>
+      <div class="flex-1 flex flex-col justify-center">
+        <div class="flex items-start gap-3.5 mt-1">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">widgets</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)">Dashboards need charts that <strong>compose from the same React components</strong> as the rest of the UI.</p>
+        </div>
+        <div class="rule my-3.5"></div>
+        <div class="flex items-start gap-3.5">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">dashboard</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)"><strong>2 dashboard features</strong> render with Recharts: the doctor’s regional overview and the disease-spread analytics.</p>
+        </div>
+        <div class="rule my-3.5"></div>
+        <div class="flex items-start gap-3.5">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">sync</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)">Charts read live from <strong>/api/stats</strong> — the same JSON the tables use, so numbers never disagree.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- right: chart catalogue + decorative mini chart -->
+    <section class="flex-1 flex flex-col min-w-0">
+      <div class="card flex-1 flex flex-col justify-center" style="padding:6px 20px">
+        <div class="flex items-center gap-3.5 py-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">bar_chart</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:14.5px;font-weight:700;color:var(--ink)">Bar chart <span style="font-weight:500;color:var(--ink-2)">· Available doctors by region</span></div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px">how covered is my area?</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-center gap-3.5 py-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">map</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:14.5px;font-weight:700;color:var(--ink)">Map heat figures <span style="font-weight:500;color:var(--ink-2)">· Disease spread by state and city</span></div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px">where is the outbreak concentrated?</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-center gap-3.5 py-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">show_chart</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:14.5px;font-weight:700;color:var(--ink)">Line/area <span style="font-weight:500;color:var(--ink-2)">· Vaccination coverage over time</span></div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px">are doses keeping pace?</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-center gap-3.5 py-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">insights</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:14.5px;font-weight:700;color:var(--ink)">Stat cards <span style="font-weight:500;color:var(--ink-2)">· Dashboard KPIs</span></div>
+            <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px">patient counts, sessions, pending requests</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-4 shrink-0" style="padding:14px 20px 16px">
+        <div class="flex items-center justify-between">
+          <span style="font-family:var(--font-heading);font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--ink-2)">DISEASE CASES BY STATE</span>
+          <span class="material-icons" style="font-size:16px;color:var(--ink-3)" data-decor aria-hidden="true">more_horiz</span>
+        </div>
+        <div class="flex flex-col gap-2.5 mt-3" data-decor aria-hidden="true">
+          <div style="height:15px;width:100%;background:var(--primary-deep);border-radius:3px"></div>
+          <div style="height:15px;width:66%;background:var(--primary);border-radius:3px"></div>
+          <div style="height:15px;width:41%;background:var(--sky);border-radius:3px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- footer -->
+  <footer class="mt-5 shrink-0">
+    <div class="rule"></div>
+    <div class="flex items-center gap-2.5 pt-3">
+      <span class="material-icons md-18" style="color:var(--primary)">swap_horiz</span>
+      <p style="font-size:13.5px;color:var(--ink-2)">Charts flip correctly for Arabic: <strong style="color:var(--ink)">axis order mirrors with the RTL layout</strong>.</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

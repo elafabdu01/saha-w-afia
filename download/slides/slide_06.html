@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>06 · Section 02 — Technology</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link rel="stylesheet" href="global.css"/>
+<style>
+  body{margin:0;background:var(--bg);}
+  .hfont{font-family:var(--font-heading);}
+  .t2{color:var(--ink-2);}
+  .lrow{flex:1;display:grid;grid-template-columns:26px 168px 1fr;gap:16px;align-items:center;padding:0 24px;}
+  .lrow + .lrow{border-top:1px solid var(--line);}
+  .lrow .lname{font-family:var(--font-heading);font-size:13.5px;font-weight:700;color:var(--ink);}
+  .lrow .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .lrow .chips .chip{font-size:12px;}
+</style>
+</head>
+<body>
+<div class="slide" style="padding:52px 56px 46px;display:flex;flex-direction:column;position:relative;">
+
+  <!-- ghost chapter numeral -->
+  <div data-decor aria-hidden="true" class="hfont" style="position:absolute;top:-30px;right:34px;font-size:250px;font-weight:700;line-height:1;letter-spacing:-0.04em;color:var(--sky);opacity:0.18;z-index:0;">02</div>
+
+  <div style="position:relative;z-index:10;">
+    <div class="kicker">SECTION 02</div>
+    <h1 class="hfont" style="font-size:42px;font-weight:700;letter-spacing:-0.015em;line-height:1.1;margin:12px 0 0;max-width:730px;color:var(--ink);">The technology, one dependency at a time</h1>
+    <p class="t2" style="font-size:16px;line-height:1.6;max-width:640px;margin:16px 0 0;">Each core library gets its own slide — what it is, why it was chosen, and where it lives in the application. Then we open the database.</p>
+  </div>
+
+  <!-- stack map -->
+  <div class="card" style="margin-top:26px;flex:1;display:flex;flex-direction:column;min-height:0;position:relative;z-index:10;">
+    <div class="lrow">
+      <span class="material-icons md-22" style="color:var(--primary);">account_tree</span>
+      <div class="lname">Framework</div>
+      <div class="chips">
+        <span class="chip">Next.js 16</span><span class="chip">React 19</span><span class="chip">TypeScript 5</span>
+      </div>
+    </div>
+    <div class="lrow">
+      <span class="material-icons md-22" style="color:var(--primary);">palette</span>
+      <div class="lname">UI &amp; styling</div>
+      <div class="chips">
+        <span class="chip">Tailwind CSS 4</span><span class="chip">shadcn/ui</span><span class="chip">Radix primitives</span><span class="chip">lucide-react</span><span class="chip">framer-motion</span>
+      </div>
+    </div>
+    <div class="lrow">
+      <span class="material-icons md-22" style="color:var(--primary);">storage</span>
+      <div class="lname">State &amp; data</div>
+      <div class="chips">
+        <span class="chip">Zustand</span><span class="chip">TanStack Query</span><span class="chip">TanStack Table</span><span class="chip">Recharts</span>
+      </div>
+    </div>
+    <div class="lrow">
+      <span class="material-icons md-22" style="color:var(--primary);">edit_note</span>
+      <div class="lname">Forms &amp; validation</div>
+      <div class="chips">
+        <span class="chip">react-hook-form</span><span class="chip">Zod</span><span class="chip">@hookform/resolvers</span>
+      </div>
+    </div>
+    <div class="lrow">
+      <span class="material-icons md-22" style="color:var(--primary);">construction</span>
+      <div class="lname">Domain toolkit</div>
+      <div class="chips">
+        <span class="chip">ZXing</span><span class="chip">qrcode</span><span class="chip">jsPDF</span><span class="chip">papaparse</span><span class="chip">sonner</span><span class="chip">date-fns</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer chip row -->
+  <div style="margin-top:20px;display:flex;align-items:center;gap:12px;position:relative;z-index:10;">
+    <span class="chip chip-ink" style="font-size:12px;"><span class="material-icons" style="font-size:14px;">inventory_2</span>~70 dependencies in package.json</span>
+    <span class="t2" style="font-weight:700;">·</span>
+    <span class="chip chip-blue" style="font-size:12px;"><span class="material-icons" style="font-size:14px;">star</span>12 core ones featured next</span>
+  </div>
+
+</div>
+</body>
+</html>

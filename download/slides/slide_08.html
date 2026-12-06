@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>08 · React 19 + TypeScript — Dependency 02</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link rel="stylesheet" href="global.css"/>
+<style>
+  body{margin:0;background:var(--bg);}
+  .hfont{font-family:var(--font-heading);}
+  .t2{color:var(--ink-2);}
+  .mono{font-family:ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,'Liberation Mono',monospace;}
+  .ibadge{width:54px;height:54px;border-radius:14px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0;}
+  .sbadge{width:40px;height:40px;border-radius:11px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0;}
+  .role{font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.15em;color:var(--primary);text-transform:uppercase;}
+  .depcount{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink-2);letter-spacing:.06em;}
+  .brow{display:flex;gap:11px;align-items:flex-start;}
+  .brow .material-icons{font-size:20px;color:var(--primary);margin-top:2px;flex-shrink:0;}
+  .brow p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink-2);}
+  .ccode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--sky-tint);color:var(--primary-deep);border:1px solid #BBDEFB;border-radius:5px;padding:1px 6px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div class="slide" style="padding:44px 56px 40px;display:flex;flex-direction:column;">
+
+  <!-- dependency header -->
+  <div style="display:flex;align-items:center;gap:18px;">
+    <div class="ibadge"><span class="material-icons md-28">code</span></div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span class="chip mono" style="font-size:11.5px;">react ^19.0.0</span>
+        <span class="chip mono" style="font-size:11.5px;">typescript ^5</span>
+      </div>
+      <div class="hfont" style="font-size:38px;font-weight:700;letter-spacing:-0.015em;line-height:1.05;margin-top:12px;color:var(--ink);">React 19 + TypeScript</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;padding-top:4px;">
+      <div class="role">THE UI RUNTIME &amp; THE TYPE SYSTEM</div>
+      <div class="depcount" style="margin-top:8px;">DEP 02 / 12</div>
+    </div>
+  </div>
+  <div class="rule" style="margin:18px 0 20px;"></div>
+
+  <!-- two half panels -->
+  <div style="display:flex;gap:24px;flex:1;min-height:0;">
+    <div class="panel" style="flex:1;padding:24px;display:flex;flex-direction:column;min-width:0;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sbadge"><span class="material-icons md-22">web</span></div>
+        <div class="hfont" style="font-size:21px;font-weight:700;color:var(--ink);">React 19</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding-top:6px;">
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>Every screen — landing, dashboards, records, scan — is a React component tree.</p>
+        </div>
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>Server components and client components split cleanly: data fetching stays server-side, interactivity stays client-side.</p>
+        </div>
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>Feature folders under <span class="ccode">src/features/</span> (auth, dashboard, history, scan, add-record, doctors, requests, vaccinations, campaigns, notifications, profile, events) keep the tree navigable.</p>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="rule" style="margin-bottom:12px;"></div>
+        <div class="mono t2" style="font-size:12px;display:flex;align-items:center;gap:9px;">
+          <span class="material-icons md-18" style="color:var(--primary);">folder_open</span>src/features/ · 12 feature folders
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex:1;padding:24px;display:flex;flex-direction:column;min-width:0;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sbadge"><span class="material-icons md-22">fact_check</span></div>
+        <div class="hfont" style="font-size:21px;font-weight:700;color:var(--ink);">TypeScript 5</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding-top:6px;">
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>Strict mode end-to-end: API responses, form inputs and Prisma rows are all typed.</p>
+        </div>
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>Refactors are safe — the compiler catches a renamed field before the browser does.</p>
+        </div>
+        <div class="brow">
+          <span class="material-icons">check_circle</span>
+          <p>The shared model layer in <span class="ccode">src/core</span> mirrors the database contract, so client and server speak one language.</p>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="rule" style="margin-bottom:12px;"></div>
+        <div class="mono t2" style="font-size:12px;display:flex;align-items:center;gap:9px;">
+          <span class="material-icons md-18" style="color:var(--primary);">schema</span>src/core/ · the shared model layer
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- footer strip -->
+  <div class="blue-panel" style="margin-top:20px;padding:15px 20px;display:flex;align-items:center;gap:12px;">
+    <span class="material-icons md-22" style="color:var(--primary);">verified</span>
+    <p style="margin:0;font-size:14px;line-height:1.55;color:var(--ink);">12 source files import Zod schemas — types flow from validation, not from guesswork.</p>
+  </div>
+
+</div>
+</body>
+</html>

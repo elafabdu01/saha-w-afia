@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>04 · The Solution — Saha w Afia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link rel="stylesheet" href="global.css"/>
+<style>
+  body{margin:0;background:var(--bg);}
+  .hfont{font-family:var(--font-heading);}
+  .t2{color:var(--ink-2);}
+  .vrow{display:flex;gap:16px;align-items:flex-start;}
+  .vbadge{width:48px;height:48px;border-radius:13px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--primary);}
+  .vrow h3{font-family:var(--font-heading);font-size:16.5px;font-weight:700;margin:0;color:var(--ink);}
+  .vrow p{font-size:14px;line-height:1.55;margin:5px 0 0;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="slide" style="padding:48px 56px;display:flex;gap:36px;">
+
+  <!-- Left : narrative + value rows -->
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div class="kicker">01 — INTRODUCTION</div>
+    <h1 class="hfont" style="font-size:32px;font-weight:700;letter-spacing:-0.015em;line-height:1.15;margin:10px 0 0;color:var(--ink);">Saha w Afia — one platform, the whole story</h1>
+    <p class="t2" style="font-size:15.5px;line-height:1.66;margin:18px 0 0;">Saha w Afia (<span class="ar" style="font-weight:600;color:var(--primary);unicode-bidi:isolate;">صحة وعافية</span>, “Health &amp; Wellness”) is a full-stack web application that connects patients and doctors. Patients carry their health history in their pocket — records, vaccinations and a QR health card — while doctors consult, scan and follow up through a clean, permission-based workflow. The entire interface flips between English and Arabic with full right-to-left layout.</p>
+
+    <div style="display:flex;flex-direction:column;gap:22px;margin-top:30px;">
+      <div class="vrow">
+        <div class="vbadge"><span class="material-icons md-28">qr_code_2</span></div>
+        <div>
+          <h3>A QR health card</h3>
+          <p>replaces paper records; a doctor sees the profile only after the patient approves access.</p>
+        </div>
+      </div>
+      <div class="vrow">
+        <div class="vbadge"><span class="material-icons md-28">vaccines</span></div>
+        <div>
+          <h3>Vaccination tracking</h3>
+          <p>dose counts, next-due dates and status badges across 7 vaccines, including the Sudan outbreak set.</p>
+        </div>
+      </div>
+      <div class="vrow">
+        <div class="vbadge"><span class="material-icons md-28">explore</span></div>
+        <div>
+          <h3>Nearby doctors</h3>
+          <p>ranked by real distance from the patient’s state or city, on a live map of Sudan’s 18 states.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right : tall screenshot -->
+  <div style="width:412px;flex-shrink:0;display:flex;align-items:center;">
+    <div class="shot" style="height:566px;width:100%;display:flex;flex-direction:column;">
+      <div style="flex:1;min-height:0;">
+        <img src="../../docs/screenshots/en-landing.png" alt="English landing page of Saha w Afia"/>
+      </div>
+      <div style="background:#FFFFFF;border-top:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;gap:8px;">
+        <span class="material-icons md-18" style="color:var(--primary);">language</span>
+        <span class="t2" style="font-size:12.5px;font-weight:500;">English landing page</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

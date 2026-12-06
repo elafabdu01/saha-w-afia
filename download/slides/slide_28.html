@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Closing — Saha w Afia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="global.css">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  body{margin:0;background:var(--ink);}
+  .deco-rings{position:absolute;inset:0;background:
+    radial-gradient(circle at 1180px 60px, transparent 258px, rgba(100,181,246,0.20) 259px, rgba(100,181,246,0.20) 260px, transparent 261px),
+    radial-gradient(circle at 1160px 60px, transparent 158px, rgba(100,181,246,0.12) 159px, rgba(100,181,246,0.12) 160px, transparent 161px);}
+  .ink-chip{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(245,242,234,0.30);background:rgba(245,242,234,0.07);color:#F5F2EA;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:600;}
+  .ink-chip .n{color:#64B5F6;font-family:var(--font-num);font-weight:700;}
+  .demo-card{width:420px;background:#272623;border:1px solid rgba(245,242,234,0.16);border-radius:16px;padding:28px;}
+  .lbl{font-family:var(--font-heading);font-size:10.5px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#64B5F6;}
+  .cred{display:flex;align-items:center;gap:9px;background:rgba(100,181,246,0.10);border:1px solid rgba(100,181,246,0.30);border-radius:9px;padding:8px 12px;font-size:12.5px;color:#F5F2EA;}
+  .cred .material-icons{font-size:15px;color:#64B5F6;flex:0 0 auto;}
+</style>
+</head>
+<body>
+<div class="slide" style="background:var(--ink);color:#F5F2EA;">
+  <div class="deco-rings" data-decor aria-hidden="true"></div>
+
+  <div class="relative z-10 h-full flex" style="padding:76px 80px;gap:56px;">
+
+    <!-- Left: closing statement -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <div class="flex-1" data-decor aria-hidden="true"></div>
+      <div class="accent-bar" style="background:var(--sky);"></div>
+      <div class="flex items-center flex-wrap" style="gap:22px;margin-top:28px;">
+        <h1 style="font-family:var(--font-heading);font-size:64px;font-weight:700;letter-spacing:-0.02em;line-height:1;color:#F5F2EA;">Saha w Afia</h1>
+        <div style="width:1px;height:46px;background:rgba(245,242,234,0.28);"></div>
+        <div class="ar" style="font-size:30px;font-weight:600;color:#64B5F6;line-height:1.1;">صحة وعافية</div>
+      </div>
+      <p style="font-size:19px;line-height:1.6;color:rgba(245,242,234,0.85);max-width:580px;margin-top:28px;">Health that travels with you — in your language, in your country, in your pocket.</p>
+      <div class="flex flex-wrap" style="gap:12px;margin-top:36px;">
+        <span class="ink-chip"><span class="n">12</span> core dependencies</span>
+        <span class="ink-chip"><span class="n">6</span> data models</span>
+        <span class="ink-chip"><span class="n">2</span> languages</span>
+      </div>
+      <div class="flex-1" data-decor aria-hidden="true"></div>
+      <div class="flex items-center flex-none" style="gap:10px;color:rgba(245,242,234,0.62);">
+        <span class="material-icons" style="font-size:16px;color:#64B5F6;">forum</span>
+        <span style="font-size:14px;">Thank you — questions welcome.</span>
+      </div>
+    </div>
+
+    <!-- Right: demo card -->
+    <aside class="demo-card flex-none self-center">
+      <div class="flex items-center" style="gap:12px;">
+        <div style="width:40px;height:40px;border-radius:11px;background:rgba(100,181,246,0.14);color:#64B5F6;display:flex;align-items:center;justify-content:center;flex:0 0 auto;"><span class="material-icons md-22">login</span></div>
+        <h3 style="font-family:var(--font-heading);font-size:19px;font-weight:700;color:#F5F2EA;">Try it live</h3>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="lbl">patient</div>
+        <div class="cred" style="margin-top:9px;"><span class="material-icons">mail</span><span>ahmed.elsayed@healthandbeyond.xyz</span></div>
+        <div class="cred" style="margin-top:8px;"><span class="material-icons">lock</span><span>Patient@123</span></div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="lbl">doctor</div>
+        <div class="cred" style="margin-top:9px;"><span class="material-icons">mail</span><span>mohamed.alhassan@healthandbeyond.xyz</span></div>
+        <div class="cred" style="margin-top:8px;"><span class="material-icons">lock</span><span>Doctor@123</span></div>
+      </div>
+
+      <div style="height:1px;background:rgba(245,242,234,0.16);margin:22px 0 16px;"></div>
+      <p style="font-size:12.5px;line-height:1.55;color:rgba(245,242,234,0.78);">— or register a fresh account; signup signs you in immediately.</p>
+    </aside>
+
+  </div>
+</div>
+</body>
+</html>

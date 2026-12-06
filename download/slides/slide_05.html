@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>05 · Project at a glance — Saha w Afia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link rel="stylesheet" href="global.css"/>
+<style>
+  body{margin:0;background:var(--bg);}
+  .hfont{font-family:var(--font-heading);}
+  .t2{color:var(--ink-2);}
+  .tile{padding:20px 20px 18px;display:flex;flex-direction:column;}
+  .tile .num{font-size:46px;}
+  .tile .lab{font-family:var(--font-heading);font-size:15px;font-weight:700;margin-top:12px;color:var(--ink);}
+  .tile .foot{font-size:12.5px;line-height:1.5;margin-top:6px;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="slide" style="padding:50px 56px 44px;display:flex;flex-direction:column;">
+
+  <div class="kicker">THE PLATFORM IN NUMBERS</div>
+  <h1 class="hfont" style="font-size:37px;font-weight:700;letter-spacing:-0.015em;line-height:1.1;margin:10px 0 0;color:var(--ink);">A complete system, seeded with a realistic Sudan</h1>
+
+  <div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:16px;margin-top:24px;min-height:0;">
+    <div class="card tile">
+      <div class="stat-num num">2</div>
+      <div class="lab">user roles</div>
+      <div class="foot">patients and doctors, one shared database</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">6</div>
+      <div class="lab">data models</div>
+      <div class="foot">User, PatientRecord, AccessRequest, Vaccination, HealthEvent, Notification</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">11</div>
+      <div class="lab">API route groups</div>
+      <div class="foot">auth, records, patients, doctors, vaccinations, access-requests, events, stats, notifications, me + root</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">18</div>
+      <div class="lab">Sudan states</div>
+      <div class="foot">real geography from OCHA map data for doctor discovery and disease spread</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">7</div>
+      <div class="lab">tracked vaccines</div>
+      <div class="foot">Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">2</div>
+      <div class="lab">languages</div>
+      <div class="foot">English and Arabic with full RTL layout direction</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">146</div>
+      <div class="lab">seeded users</div>
+      <div class="foot">16 doctors and 130 patients with Sudanese names and +249 numbers</div>
+    </div>
+    <div class="card tile">
+      <div class="stat-num num">1,147+</div>
+      <div class="lab">seeded records</div>
+      <div class="foot">272 medical records, 875 vaccinations, 8 access requests, 8 health events, 17 notifications</div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px;padding:13px 18px;display:flex;align-items:center;gap:10px;">
+    <span class="material-icons md-18" style="color:var(--primary);">storage</span>
+    <span class="t2" style="font-size:13.5px;">Demo data ships inside a single SQLite file — the app re-seeds itself automatically if the database is ever empty.</span>
+  </div>
+
+</div>
+</body>
+</html>

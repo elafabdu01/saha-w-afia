@@ -1,0 +1,183 @@
+{
+  "design": {
+    "title": "Saha w Afia — Bilingual Digital Health Platform for Sudan",
+    "style_name": "Paper & Medical Blue",
+    "palette": { "background": "#F7F5F0", "primary": "#1C1B18", "accent": "#1565C0" },
+    "typography": { "heading": "Space Grotesk", "body": "Inter", "numeric": "Space Grotesk", "arabic": "IBM Plex Sans Arabic" },
+    "reference": "Linear-style product keynote on warm paper; flat surfaces, hairline borders, no gradients, no glass"
+  },
+  "global_css_path": "/home/z/my-project/download/slides/global.css",
+  "slides_dir": "/home/z/my-project/download/slides",
+  "language": "en",
+  "speaker_notes": "none",
+  "slides": [
+    {
+      "title": "Cover — Saha w Afia",
+      "layout": "cover",
+      "output_path": "/home/z/my-project/download/slides/slide_01.html",
+      "task_brief": "Cover slide, split layout: left 55% text on paper background, right 45% full-bleed photo https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/847d25a5e133.jpg (smiling Black doctor in white coat with tablet, blue medical setting). Kicker: 'GRADUATION PROJECT — FULL-STACK WEB APPLICATION'. Main title: 'Saha w Afia' with Arabic 'صحة وعافية' beneath it using class 'ar' (means Health & Wellness). Subtitle: 'A bilingual English–Arabic digital health platform for Sudan: medical records, vaccination tracking, QR health cards and doctor discovery in one place.' Three chips row: 'Next.js 16', 'React 19 + TypeScript', 'Prisma 6'. Bottom-left small line: 'Digital Health Companion · Built for the Sudan context'. Add a thin accent-bar above the title."
+    },
+    {
+      "title": "Agenda",
+      "layout": "numbered chapters",
+      "output_path": "/home/z/my-project/download/slides/slide_02.html",
+      "task_brief": "Agenda slide, three large numbered chapter cards side by side. Heading: 'What this presentation covers'. Chapter 01 'Introduction' — 'The healthcare problem Saha w Afia solves, and the platform in one glance.' Chapter 02 'Technology' — 'The stack, one core dependency at a time — 12 libraries and the database that powers them.' Chapter 03 'Features' — 'What patients, doctors and the platform can actually do — in English and Arabic.' Each card: big Space Grotesk number (01/02/03), title, one-sentence description, and a small footer line: Intro = 3 slides, Technology = 16 slides, Features = 6 slides."
+    },
+    {
+      "title": "The Problem",
+      "layout": "split image + pain cards",
+      "output_path": "/home/z/my-project/download/slides/slide_03.html",
+      "task_brief": "Chapter 01 opener. Left column: kicker '01 — INTRODUCTION', heading 'Health history you can lose in a single move'. Intro paragraph: 'In Sudan, a patient\u2019s medical story is usually written on paper — cards, slips and files that live in one clinic. When families are displaced or clinics change, that story is lost, and every new doctor starts from zero.' Then 4 compact pain-point cards with Material Icons: (1) icon 'description_off' — 'Paper-first records' — 'Files are lost, damaged or left behind when people move between states.' (2) icon 'coronavirus' — 'Outbreak-era diseases' — 'Cholera, measles, polio and meningitis circulate; knowing a patient\u2019s vaccination status is a matter of urgency.' (3) icon 'block' — 'No shared history' — 'Each new doctor re-asks, re-tests and re-prescribes without seeing prior conditions or prescriptions.' (4) icon 'translate' — 'A language barrier' — 'Most health tools are English-only, while many patients live their digital life in Arabic, right-to-left.' Right side: framed photo https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/04d2f3726966.jpg (aerial view of Khartoum, Sudan, Nile river) with caption bar 'Khartoum, Sudan — where continuity of care breaks down'."
+    },
+    {
+      "title": "The Solution",
+      "layout": "split text + screenshot",
+      "output_path": "/home/z/my-project/download/slides/slide_04.html",
+      "task_brief": "Heading: 'Saha w Afia — one platform, the whole story'. Paragraph: 'Saha w Afia (\u0635\u062d\u0629 \u0648\u0639\u0627\u0641\u064a\u0629, \u201cHealth & Wellness\u201d) is a full-stack web application that connects patients and doctors. Patients carry their health history in their pocket — records, vaccinations and a QR health card — while doctors consult, scan and follow up through a clean, permission-based workflow. The entire interface flips between English and Arabic with full right-to-left layout.' Three value rows with icons: (1) ' qr_code_2' — 'A QR health card' — 'replaces paper records; a doctor sees the profile only after the patient approves access.' (2) 'vaccines' — 'Vaccination tracking' — 'dose counts, next-due dates and status badges across 7 vaccines, including the Sudan outbreak set.' (3) 'explore' — 'Nearby doctors' — 'ranked by real distance from the patient\u2019s state or city, on a live map of Sudan\u2019s 18 states.' Right: tall screenshot in a .shot frame, use ../../docs/screenshots/en-landing.png with fixed height ~560px, object-fit cover, caption 'English landing page'."
+    },
+    {
+      "title": "Project at a glance",
+      "layout": "stat band",
+      "output_path": "/home/z/my-project/download/slides/slide_05.html",
+      "task_brief": "Stats slide. Kicker 'THE PLATFORM IN NUMBERS', heading 'A complete system, seeded with a realistic Sudan'. 8 stat tiles in a 4x2 grid, each: big .stat-num value, label, one-line footnote. Values: '2' user roles — 'patients and doctors, one shared database'; '6' data models — 'User, PatientRecord, AccessRequest, Vaccination, HealthEvent, Notification'; '11' API route groups — 'auth, records, patients, doctors, vaccinations, access-requests, events, stats, notifications, me + root'; '18' Sudan states — 'real geography from OCHA map data for doctor discovery and disease spread'; '7' tracked vaccines — 'Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B'; '2' languages — 'English and Arabic with full RTL layout direction'; '146' seeded users — '16 doctors and 130 patients with Sudanese names and +249 numbers'; '1,147+' seeded records — '272 medical records, 875 vaccinations, 8 access requests, 8 health events, 17 notifications'. Footer line: 'Demo data ships inside a single SQLite file — the app re-seeds itself automatically if the database is ever empty.'"
+    },
+    {
+      "title": "Section — Technology",
+      "layout": "section divider + stack map",
+      "output_path": "/home/z/my-project/download/slides/slide_06.html",
+      "task_brief": "Section divider for Chapter 02. Big chapter number '02' in Space Grotesk, kicker 'SECTION 02', heading 'The technology, one dependency at a time', tagline: 'Each core library gets its own slide — what it is, why it was chosen, and where it lives in the application. Then we open the database.' Below, a compact stack map: 5 layer rows (left label + chips of package names): 'Framework' → Next.js 16 · React 19 · TypeScript 5; 'UI & styling' → Tailwind CSS 4 · shadcn/ui · Radix primitives · lucide-react · framer-motion; 'State & data' → Zustand · TanStack Query · TanStack Table · Recharts; 'Forms & validation' → react-hook-form · Zod · @hookform/resolvers; 'Domain toolkit' → ZXing · qrcode · jsPDF · papaparse · sonner · date-fns. Footer chip row: '~70 dependencies in package.json · 12 core ones featured next'."
+    },
+    {
+      "title": "Next.js 16",
+      "layout": "dependency profile A",
+      "output_path": "/home/z/my-project/download/slides/slide_07.html",
+      "task_brief": "Dependency slide #1 of 12. Header row: chip 'next ^16.1.1', name 'Next.js 16', role tag 'THE FULL-STACK FRAMEWORK'. Left column 'Why this choice': 'One framework for both halves of the app — React pages in the browser and JSON APIs on the server.'; 'App Router + route handlers give every API a typed, file-based home under src/app/api.'; 'Turbopack keeps the dev server fast while the codebase grows past 11 API groups.' Right column 'Where it shows up' with a mini file-tree card rendered in monospace-ish style: 'src/app/api/ auth/ · me/ · records/ · patients/ · doctors/ · vaccinations/ · access-requests/ · events/ · stats/ · notifications/' plus note 'npm run build produces a standalone server — deployable behind Nginx or Caddy with a single command.' Bottom band: one-line detail 'Fun detail: client-side navigation uses a lightweight hash router (#/login, #/records), so every page works behind any reverse proxy without extra rewrite rules.' Version chip 'v16.1.1'."
+    },
+    {
+      "title": "React 19 + TypeScript",
+      "layout": "dependency profile B (two-panel)",
+      "output_path": "/home/z/my-project/download/slides/slide_08.html",
+      "task_brief": "Dependency slide #2. Header row: chips 'react ^19.0.0' and 'typescript ^5', name 'React 19 + TypeScript', role tag 'THE UI RUNTIME & THE TYPE SYSTEM'. Two half panels. Panel 'React 19': 'Every screen — landing, dashboards, records, scan — is a React component tree.'; 'Server components and client components split cleanly: data fetching stays server-side, interactivity stays client-side.'; 'Feature folders under src/features/ (auth, dashboard, history, scan, add-record, doctors, requests, vaccinations, campaigns, notifications, profile, events) keep the tree navigable.' Panel 'TypeScript 5': 'Strict mode end-to-end: API responses, form inputs and Prisma rows are all typed.'; 'Refactors are safe — the compiler catches a renamed field before the browser does.'; 'The shared model layer in src/core mirrors the database contract, so client and server speak one language.' Footer strip: '12 source files import Zod schemas — types flow from validation, not from guesswork.'"
+    },
+    {
+      "title": "Tailwind CSS 4",
+      "layout": "dependency profile C (token showcase)",
+      "output_path": "/home/z/my-project/download/slides/slide_09.html",
+      "task_brief": "Dependency slide #3. Header: chip 'tailwindcss ^4', name 'Tailwind CSS 4', role tag 'THE STYLING ENGINE'. Left 'Why this choice': 'CSS-in-utility classes keep styling colocated with markup — no dead stylesheets.'; 'The v4 engine compiles via PostCSS with @theme inline tokens defined once in globals.css.'; 'Logical properties (ps/pe, ms/me, start/end) let the whole layout mirror for Arabic with zero duplicate CSS.' Right: a small design-system showcase card: 'The app\u2019s design tokens — one tinted neutral ramp (graphite), three text roles, a single accent Material blue #1565C0, radii chip 6 / control 8 / card 12 / panel 16 px, spacing on a strict 4 px grid. No gradients, no glassmorphism — the \u201cunslop\u201d method.' Render 4 small swatches: #FAFAFA paper, #18181B ink, #1565C0 blue, #64B5F6 sky. Footer: 'tailwind-merge + class-variance-authority resolve conflicting utility classes inside every component.'"
+    },
+    {
+      "title": "shadcn/ui + Radix + lucide",
+      "layout": "dependency profile D (component grid)",
+      "output_path": "/home/z/my-project/download/slides/slide_10.html",
+      "task_brief": "Dependency slide #4. Header: chips '31 Radix primitives' 'lucide-react ^0.525.0', name 'shadcn/ui on Radix primitives', role tag 'THE COMPONENT SYSTEM'. Left 'Why this choice': 'shadcn/ui gives production-grade components as source code — copied into src/components/ui, not installed as a black box.'; 'Every interactive component is accessible by default: focus traps, keyboard nav, ARIA roles — from Dialog to Toast.'; '31 Radix packages in package.json: dialog, dropdown, select, tabs, tooltip, popover, accordion, checkbox, radio-group, switch, toast and more.' Right: component grid card listing 12 component names as chips: Dialog · Dropdown · Select · Tabs · Tooltip · Popover · Accordion · Checkbox · RadioGroup · Switch · Toast · ScrollArea. Under it: 'lucide-react supplies the icon language — 38 source files import it, from nav to status dots.' Footer: 'Result: one consistent visual language across 15+ pages, in both English and Arabic.'"
+    },
+    {
+      "title": "Zod + react-hook-form",
+      "layout": "dependency profile E (flow)",
+      "output_path": "/home/z/my-project/download/slides/slide_11.html",
+      "task_brief": "Dependency slide #5. Header: chips 'zod ^4.0.2' 'react-hook-form ^7.60.0' '@hookform/resolvers', name 'Zod + react-hook-form', role tag 'FORMS THAT CANNOT LIE'. Left 'Why this choice': 'Zod schemas define the shape of valid data once; @hookform/resolvers wires them into react-hook-form.'; '12 files import Zod — registration, login and add-record all validate the same way client-side, mirrored server-side.'; 'Error messages are fully bilingual: the exact same invalid phone number shows a clear message in English or Arabic.' Right: two small screenshot frames side by side, each ~280px wide: ../en-register-errors.png (English validation errors) and ../ar-register-errors.png (Arabic validation errors) — these two image files live one directory up from the slides folder, so the relative src is exactly ../en-register-errors.png and ../ar-register-errors.png — caption 'Same form, same rules, two languages'. Footer: 'Example rule: a Sudanese phone number must start with +249 — the schema enforces it before the API is ever called.'"
+    },
+    {
+      "title": "Zustand",
+      "layout": "dependency profile F",
+      "output_path": "/home/z/my-project/download/slides/slide_12.html",
+      "task_brief": "Dependency slide #6. Header: chip 'zustand ^5.0.6', name 'Zustand', role tag 'CLIENT STATE, MINIMAL BY DESIGN'. Left 'Why this choice': 'A tiny store API — no providers, no boilerplate — for the state that truly belongs to the client.'; '3 stores in src/core keep concerns separated: the current session, the language/i18n state, and API-layer state.'; 'Components subscribe to exactly the slice they need, so a language switch re-renders only what displays text.' Right: three store cards: 'Session store — who is signed in, patient or doctor, held until logout'; 'Language store — en / ar selection, flips the whole UI direction'; 'API state store — request status for a hash-router SPA without page reloads'. Footer: '~1 kB runtime for the whole state layer — chosen over Redux exactly because this app\u2019s client state is small and focused.'"
+    },
+    {
+      "title": "TanStack Query + Table",
+      "layout": "dependency profile G",
+      "output_path": "/home/z/my-project/download/slides/slide_13.html",
+      "task_brief": "Dependency slide #7. Header: chips '@tanstack/react-query ^5.82.0' '@tanstack/react-table ^8.21.3', name 'TanStack Query + Table', role tag 'SERVER STATE & DATA GRIDS'. Left 'Why this choice': '12 files use TanStack Query: every list — records, doctors, vaccinations, notifications — is fetched, cached and revalidated by the same engine.'; 'Caching means instant back-navigation and no redundant API calls; mutations invalidate exactly the affected queries.'; 'TanStack Table powers the medical-records grid: sorting, pagination and column layout stay declarative.' Right: a small data-flow card: 'Component → useQuery(key) → /api/records → cached JSON → table render', plus three bullet rows: 'Loading, error and empty states handled by one pattern everywhere'; 'Stale data refreshes in the background'; 'The records grid paginates 272 seeded records client-side'. Footer: 'Doctors and patients never wait twice for the same data.'"
+    },
+    {
+      "title": "Recharts",
+      "layout": "dependency profile H (chart story)",
+      "output_path": "/home/z/my-project/download/slides/slide_14.html",
+      "task_brief": "Dependency slide #8. Header: chip 'recharts ^2.15.4', name 'Recharts', role tag 'CHARTS THAT ANSWER QUESTIONS'. Left 'Why this choice': 'Dashboards need charts that compose from the same React components as the rest of the UI.'; '2 dashboard features render with Recharts: the doctor\u2019s regional overview and the disease-spread analytics.'; 'Charts read live from /api/stats — the same JSON the tables use, so numbers never disagree.' Right: chart catalogue card with 4 rows (icon + name + question it answers): 'Bar chart — Available doctors by region — how covered is my area?'; 'Map heat figures — Disease spread by state and city — where is the outbreak concentrated?'; 'Line/area — Vaccination coverage over time — are doses keeping pace?'; 'Stat cards — Dashboard KPIs — patient counts, sessions, pending requests'. Include a decorative pure-CSS horizontal bar mini-chart (3 blue bars of different widths, no JS chart lib) labeled 'disease cases by state'. Footer: 'Charts flip correctly for Arabic: axis order mirrors with the RTL layout.'"
+    },
+    {
+      "title": "framer-motion",
+      "layout": "dependency profile I",
+      "output_path": "/home/z/my-project/download/slides/slide_15.html",
+      "task_brief": "Dependency slide #9. Header: chip 'framer-motion ^12.23.2', name 'framer-motion', role tag 'MOTION WITH MEANING'. Left 'Why this choice': 'Motion is used sparingly and on purpose: the landing page\u2019s story sections, feature reveals and card transitions.'; '3 files — the landing page and its section components — carry all the animation in the app.'; 'Animation values stay in JS, so the same reveal works in English and Arabic layouts.' Right: motion principles card, 3 rows: 'Entrance — content fades and rises 12px as sections enter view'; 'Hierarchy — the eye is guided to the QR card and the sign-up actions'; 'Restraint — dashboards and records stay still: data screens are for reading, not for dancing'. Footer: 'The \u201cunslop\u201d design method: motion may clarify, never decorate.'"
+    },
+    {
+      "title": "ZXing + qrcode",
+      "layout": "dependency profile J (scan story)",
+      "output_path": "/home/z/my-project/download/slides/slide_16.html",
+      "task_brief": "Dependency slide #10. Header: chips '@zxing/browser ^0.2.1' 'qrcode 1.5.4' 'qrcode.react ^4.2.0', name 'ZXing + qrcode', role tag 'THE QR HEALTH CARD'. Left 'Why this choice': 'The QR health card is the app\u2019s signature object — it replaces a folder of paper records with one scannable card.'; 'qrcode generates the card\u2019s code server-side as a data URL; qrcode.react renders it live in the patient profile.'; 'ZXing runs the camera scanner in the doctor\u2019s browser — point at the card, the patient\u2019s record opens instantly. No native app, no app store.' Right: screenshot frame ../../docs/screenshots/en-scan.png with caption 'Doctor scan check-in — camera scanner'. Footer: 'One code, two directions: patients carry it, doctors read it.'"
+    },
+    {
+      "title": "jsPDF + papaparse",
+      "layout": "dependency profile K",
+      "output_path": "/home/z/my-project/download/slides/slide_17.html",
+      "task_brief": "Dependency slide #11. Header: chips 'jspdf ^4.2.1' 'jspdf-autotable ^5.0.9' 'papaparse ^5.7.1', name 'jsPDF + papaparse', role tag 'DATA THAT LEAVES THE APP'. Left 'Why this choice': 'A medical record is only useful when you can hand it to someone — a clinic, a school, a border officer.'; 'jsPDF + autotable render a patient\u2019s full record history as a clean PDF table, entirely in the browser.'; 'papaparse parses CSV health datasets during data preparation and seeding.' Right: export card with 3 rows: 'PDF export — conditions, prescriptions and treatments formatted with autotable, downloaded in one click'; 'CSV pipeline — bulk patient and vaccination data parsed and validated before it reaches the seed'; 'Offline-friendly — export runs client-side; no server round-trip, works on weak connections'. Footer: 'Generated PDFs carry the patient\u2019s identity card line — printable anywhere.'"
+    },
+    {
+      "title": "The utility belt",
+      "layout": "dependency profile L (small grid)",
+      "output_path": "/home/z/my-project/download/slides/slide_18.html",
+      "task_brief": "Dependency slide #12 (last core). Header: chips 'sonner ^2.0.6' 'date-fns ^4.1.0', name 'The supporting cast', role tag 'SMALL LIBRARIES, DAILY IMPACT'. Intro line: 'A dozen small utilities do quiet, constant work — here are the six you would meet first.' 6 mini cards in a 3x2 grid, each: package name, one sentence: 'sonner — toast notifications for every approve/deny and save action (11 files)'; 'date-fns — formats every date shown, from record dates to next-due vaccination (4 files)'; 'vaul — the mobile drawer that carries the QR health card'; 'cmdk — the command palette pattern behind quick actions'; 'embla-carousel — campaign and awareness content carousels'; 'react-day-picker — the date pickers on records and events'. Footer: 'Every one earns its place — nothing ships in package.json without a call site in src/. next-auth and next-intl were evaluated and consciously replaced by a custom session + custom i18n, built smaller.'"
+    },
+    {
+      "title": "Database — Prisma 6 + SQLite",
+      "layout": "database opener",
+      "output_path": "/home/z/my-project/download/slides/slide_19.html",
+      "task_brief": "Sub-section opener for the database. Kicker 'SECTION 02 · SUB-SECTION', heading 'The database — Prisma 6 on SQLite', tagline 'Zero-setup for the defense, provider-agnostic for production.' Left 'Why this choice': 'Prisma is the typed ORM: the schema in prisma/schema.prisma is the single source of truth, and @prisma/client generates fully typed query functions.'; 'SQLite stores the whole app in one file, db/custom.db — clone the repo, run npm install, and the data is already there.'; 'The schema is provider-agnostic: switch provider to \u201cpostgresql\u201d and prisma db push moves the app to Neon Postgres on Vercel with no model changes.' Right: card 'How data flows': 'schema.prisma → prisma generate → typed client → 11 API route groups → React components'. Below it a chip row: 'SQLite in development' / 'Postgres-ready for production'. Footer: 'npx prisma db push rebuilds the schema from scratch in one command; npm run db:migrate and db:reset cover development cycles.'"
+    },
+    {
+      "title": "The data model",
+      "layout": "model diagram cards",
+      "output_path": "/home/z/my-project/download/slides/slide_20.html",
+      "task_brief": "Database slide 2 of 3. Heading 'Six models, one story'. Intro: 'Every feature maps to a model — these six tables carry the whole platform.' Six model cards in a 3x2 grid, each with model name, key fields, and a one-line role: 'User — id, role DOCTOR|PATIENT, name, email, city, state — one account type, both sides of the platform; doctors add lat/lng, availability, specialization, hospital'; 'PatientRecord — disease, prescription, doctorId, date, city/state — the medical story; @@index on patientId, date and doctorId for fast lookups'; 'AccessRequest — doctorId, patientId, status PENDING|APPROVED|DENIED — the permission gate; @@unique(doctorId, patientId) blocks duplicate requests'; 'Vaccination — vaccine, status VACCINATED|PARTIAL|DUE|OVERDUE, dosesReceived/Required, nextDoseDate — one row per patient per vaccine, @@unique(patientId, vaccine)'; 'HealthEvent — title, organizer, date, time, address, city — local health events and campaigns'; 'Notification — userId, title, body, type, isRead — the inbox for requests, approvals and reminders'. Layout note: render as clean bordered cards, no SVG connectors — put a small footer: 'Relationships are enforced with unique constraints and indexes, and the schema lives in prisma/schema.prisma.'"
+    },
+    {
+      "title": "Security & the seeded world",
+      "layout": "two-column security + seed",
+      "output_path": "/home/z/my-project/download/slides/slide_21.html",
+      "task_brief": "Database slide 3 of 3. Heading 'Protected by default, seeded with Sudan'. Left panel 'Security': 'Passwords are bcrypt-hashed (bcryptjs, cost 10) — never stored, never logged'; 'Sessions are issued by the custom auth layer (src/server/auth.ts + session.ts) — no third-party identity provider to trust'; 'Patients gate access: a doctor without an active treatment session sees nothing until the patient approves the request'; 'Unique constraints stop duplicate accounts, duplicate access requests and duplicate vaccination rows at the database level.' Right panel 'The seeded demo world': stat rows: '146 users — 16 doctors, 130 patients, Sudanese names, cities and +249 phone numbers'; '272 medical records across 18 states'; '875 vaccination rows covering all 7 tracked vaccines'; '8 access requests, 8 health events, 17 notifications'. Footer: 'If the users table is ever empty, the app re-seeds itself automatically on the first API request — a demo that cannot break.'"
+    },
+    {
+      "title": "Section — Features",
+      "layout": "section divider, persona overview",
+      "output_path": "/home/z/my-project/download/slides/slide_22.html",
+      "task_brief": "Section divider for Chapter 03. Big '03', kicker 'SECTION 03', heading 'What the platform actually does', tagline 'Five slides: patients, doctors, the bilingual flip, the Sudan context, and privacy by design.' Three persona cards in a row: 'Patients — carry the story' (icon 'person') 'records, vaccinations, QR card, nearby doctors, notifications'; 'Doctors — read and act' (icon 'medical_information') 'dashboard, scan check-in, access requests, disease trends'; 'The platform — hold it together' (icon 'hub') 'bilingual EN-AR with full RTL, open registration, campaigns, responsive shadcn/ui'."
+    },
+    {
+      "title": "For patients",
+      "layout": "feature cards + screenshot",
+      "output_path": "/home/z/my-project/download/slides/slide_23.html",
+      "task_brief": "Features slide 1. Kicker 'FEATURES · 1 OF 5', heading 'The patient\u2019s pocket'. Left: 5 feature rows with icons: 'medical_records — Medical records — personal history of conditions, prescriptions and treatments, exportable to PDF in one click'; 'vaccines — Vaccination tracking — dose counts, next-due dates and status badges (vaccinated / partial / due / overdue) across 7 vaccines including the Sudan outbreak set'; 'qr_code_2 — QR health card — a scannable card that replaces paper; doctors see the profile only after the patient approves their request'; 'near_me — Nearby doctors — finder that ranks doctors by real distance from the patient\u2019s state or city'; 'notifications — Notifications — access requests, approvals and reminders in one inbox'. Right: tall screenshot frame ../../docs/screenshots/en-patient-dashboard.png, height ~560px, caption 'Patient dashboard — charts, cards and vaccination status'."
+    },
+    {
+      "title": "For doctors",
+      "layout": "feature cards + screenshot (mirrored)",
+      "output_path": "/home/z/my-project/download/slides/slide_24.html",
+      "task_brief": "Features slide 2. Kicker 'FEATURES · 2 OF 5', heading 'The doctor\u2019s command view'. Left: tall screenshot frame ../../docs/screenshots/en-doctor-dashboard.png, height ~560px, caption 'Doctor dashboard — overview, sessions, record management'. Right: 4 feature rows with icons: 'dashboard — Dashboard — patient overview, treatment sessions and record management in one screen'; 'photo_camera — Scan check-in — scan a patient\u2019s QR card and their record opens instantly (ZXing camera scanner, no app install)'; 'request_quote — Access requests — request a patient\u2019s history when there is no active treatment session; the patient approves or denies'; 'insights — Disease trends — spread and trend analytics by city and state, on the Sudan map'. Mirror the layout of the previous slide (screenshot on the left this time)."
+    },
+    {
+      "title": "Bilingual EN ⇄ AR",
+      "layout": "side-by-side EN/AR",
+      "output_path": "/home/z/my-project/download/slides/slide_25.html",
+      "task_brief": "Features slide 3. Kicker 'FEATURES · 3 OF 5', heading 'One flip of a switch: English ⇄ Arabic'. Two screenshot frames side by side, each ~480px wide, tall: left ../../docs/screenshots/en-landing.png caption 'English — left-to-right', right ../../docs/screenshots/ar-landing.png caption 'Arabic — full right-to-left'. Below, 4 fact chips/rows: 'Custom i18n — every user-visible string passes through t() in src/core/i18n/en.ts and ar.ts; neither dictionary ships without the other'; 'True RTL — layout classes use logical properties (ps/pe, ms/me, start/end), so the entire UI mirrors, not just the text'; 'Self-hosted IBM Plex Sans Arabic — Arabic renders identically on every device, no network request at build time'; 'Western digits in both languages — numbers stay readable everywhere'. Add Arabic title accent 'صحة وعافية' with class 'ar' somewhere tasteful."
+    },
+    {
+      "title": "Built for Sudan",
+      "layout": "split map + localization facts",
+      "output_path": "/home/z/my-project/download/slides/slide_26.html",
+      "task_brief": "Features slide 4. Kicker 'FEATURES · 4 OF 5', heading 'Not a template — built for Sudan'. Left: screenshot frame ../../docs/screenshots/en-doctors.png, height ~430px, caption 'Nearby doctors — geo-ranked, on the 18-state map'. Right: 5 localization facts with icons: 'map — Sudan\u2019s 18 states — real boundaries from OCHA COD-AB (CC BY 3.0 IGO), simplified to a 22 KB SVG module that loads instantly'; 'record_voice_over — Sudanese identity — seeded patients carry real Sudanese names, cities, states and +249 phone numbers'; 'vaccines — Outbreak vaccine set — Cholera, Meningitis, Yellow Fever, Polio, Measles, COVID-19, Hepatitis B — the immunization schedule includes the vaccines used in Sudan'; 'campaign — Awareness campaigns — the most widespread diseases in Sudan and how to protect against each, plus local health events'; 'event — Health calendar — awareness days like World Health Day, Breast Cancer Awareness, Diabetes Awareness surface as notifications'."
+    },
+    {
+      "title": "Privacy by design",
+      "layout": "numbered workflow steps",
+      "output_path": "/home/z/my-project/download/slides/slide_27.html",
+      "task_brief": "Features slide 5. Kicker 'FEATURES · 5 OF 5', heading 'A record the patient owns'. Intro: 'Medical history is sensitive. The platform\u2019s permission workflow keeps the patient in charge — rendered as 4 numbered step cards left to right (no connectors):' Step 1 'Scan or search — the doctor finds the patient via QR scan or the nearby-doctors list'; Step 2 'Request — with no active treatment session, the doctor asks for access — an AccessRequest row is created, status PENDING'; Step 3 'The patient decides — an notification lands in the patient\u2019s inbox; they approve or deny. Status becomes APPROVED or DENIED'; Step 4 'Access follows the answer — an approved doctor reads the full history; a denied one never does. @@unique(doctorId, patientId) means the request can\u2019t be spammed.' Below: supporting row with 3 chips: 'bcrypt cost 10 — passwords never stored in the clear'; 'Index-backed queries — patientId, doctorId and date lookups stay fast'; 'Export control — PDFs are generated by the patient, for the patient'."
+    },
+    {
+      "title": "Closing",
+      "layout": "closing",
+      "output_path": "/home/z/my-project/download/slides/slide_28.html",
+      "task_brief": "Closing slide, ink-panel (dark graphite #1C1B18 background, light text #F5F2EA, blue accent). Big heading 'Saha w Afia' with Arabic 'صحة وعافية' (class ar) beside it. Line: 'Health that travels with you — in your language, in your country, in your pocket.' Three summary chips: '12 core dependencies · 6 data models · 2 languages'. A demo card on the right: 'Try it live — patient: ahmed.elsayed@healthandbeyond.xyz / Patient@123 · doctor: mohamed.alhassan@healthandbeyond.xyz / Doctor@123 — or register a fresh account; signup signs you in immediately.' Footer line: 'Thank you — questions welcome.' Keep it calm, generous whitespace, no image."
+    }
+  ]
+}

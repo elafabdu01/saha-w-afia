@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>03 · The Problem — Saha w Afia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link rel="stylesheet" href="global.css"/>
+<style>
+  body{margin:0;background:var(--bg);}
+  .hfont{font-family:var(--font-heading);}
+  .t2{color:var(--ink-2);}
+  .pain{padding:20px 22px;display:flex;flex-direction:column;align-items:flex-start;}
+  .pain .head{display:flex;align-items:center;gap:10px;}
+  .pain h3{font-family:var(--font-heading);font-size:15.5px;font-weight:700;margin:0;color:var(--ink);}
+  .pain p{font-size:13.5px;line-height:1.55;margin:10px 0 0;color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="slide" style="padding:48px 56px;display:flex;gap:32px;">
+
+  <!-- Left : narrative + pain cards -->
+  <div style="width:640px;display:flex;flex-direction:column;flex-shrink:0;">
+    <div class="kicker">01 — INTRODUCTION</div>
+    <h1 class="hfont" style="font-size:35px;font-weight:700;letter-spacing:-0.015em;line-height:1.14;margin:10px 0 0;max-width:600px;color:var(--ink);">Health history you can lose in a single move</h1>
+    <p class="t2" style="font-size:15.5px;line-height:1.65;margin:16px 0 0;">In Sudan, a patient’s medical story is usually written on paper — cards, slips and files that live in one clinic. When families are displaced or clinics change, that story is lost, and every new doctor starts from zero.</p>
+
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px;margin-top:22px;min-height:0;">
+      <div class="card pain">
+        <div class="head">
+          <span class="material-icons md-22" style="color:var(--primary);">folder_off</span>
+          <h3>Paper-first records</h3>
+        </div>
+        <p>Files are lost, damaged or left behind when people move between states.</p>
+      </div>
+      <div class="card pain">
+        <div class="head">
+          <span class="material-icons md-22" style="color:var(--primary);">coronavirus</span>
+          <h3>Outbreak-era diseases</h3>
+        </div>
+        <p>Cholera, measles, polio and meningitis circulate; knowing a patient’s vaccination status is a matter of urgency.</p>
+      </div>
+      <div class="card pain">
+        <div class="head">
+          <span class="material-icons md-22" style="color:var(--primary);">block</span>
+          <h3>No shared history</h3>
+        </div>
+        <p>Each new doctor re-asks, re-tests and re-prescribes without seeing prior conditions or prescriptions.</p>
+      </div>
+      <div class="card pain">
+        <div class="head">
+          <span class="material-icons md-22" style="color:var(--primary);">translate</span>
+          <h3>A language barrier</h3>
+        </div>
+        <p>Most health tools are English-only, while many patients live their digital life in Arabic, right-to-left.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right : framed photo -->
+  <div style="flex:1;min-width:0;">
+    <div class="shot" style="height:100%;display:flex;flex-direction:column;">
+      <div style="flex:1;min-height:0;">
+        <img src="https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/04d2f3726966.jpg" alt="Aerial view of Khartoum, Sudan where the Nile rivers meet" style="width:100%;height:100%;object-fit:cover;object-position:left top;"/>
+      </div>
+      <div style="background:#FFFFFF;border-top:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;gap:8px;">
+        <span class="material-icons md-18" style="color:var(--primary);">location_on</span>
+        <span class="t2" style="font-size:12.5px;font-weight:500;">Khartoum, Sudan — where continuity of care breaks down</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

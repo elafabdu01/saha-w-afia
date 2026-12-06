@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Slide 15 — framer-motion</title>
+<link rel="stylesheet" href="global.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  body{margin:0;background:var(--bg)}
+  .dep-name{font-family:var(--font-heading);font-size:40px;font-weight:700;letter-spacing:-0.015em;line-height:1.08;color:var(--ink)}
+  .role-tag{font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--primary)}
+  .idx-num{font-family:var(--font-num);font-size:26px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .icon-circle{width:36px;height:36px;border-radius:999px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="slide flex flex-col" style="padding:44px 56px 36px">
+
+  <!-- dependency header pattern -->
+  <header class="shrink-0">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex gap-2">
+          <span class="chip chip-blue">framer-motion ^12.23.2</span>
+        </div>
+        <h1 class="dep-name mt-4">framer-motion</h1>
+        <div class="flex items-center gap-3 mt-3">
+          <div class="accent-bar" style="height:3px;width:36px"></div>
+          <span class="role-tag">MOTION WITH MEANING</span>
+        </div>
+      </div>
+      <div class="text-right pt-1 shrink-0">
+        <div class="idx-num">09 <span style="color:var(--ink-3);font-weight:500">/ 12</span></div>
+        <div style="font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink-2);margin-top:6px">DEPENDENCY</div>
+      </div>
+    </div>
+    <div class="rule mt-5"></div>
+  </header>
+
+  <!-- body -->
+  <main class="flex-1 flex gap-8 mt-6 min-h-0">
+
+    <!-- left: why this choice -->
+    <section class="shrink-0 flex flex-col" style="width:500px">
+      <div class="kicker">Why this choice</div>
+      <div class="card flex-1 flex flex-col justify-center mt-3" style="padding:6px 20px">
+        <div class="flex items-start gap-3.5 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">animation</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)">Motion is used <strong>sparingly and on purpose</strong>: the landing page’s story sections, feature reveals and card transitions.</p>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-start gap-3.5 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">folder</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)"><strong>3 files</strong> — the landing page and its section components — carry all the animation in the app.</p>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-start gap-3.5 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">code</span></div>
+          <p style="font-size:14px;line-height:1.55;color:var(--ink)">Animation values <strong>stay in JS</strong>, so the same reveal works in English and Arabic layouts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- right: motion principles -->
+    <section class="flex-1 flex flex-col min-w-0">
+      <div class="flex items-center gap-3">
+        <span style="font-family:var(--font-heading);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ink-2)">MOTION PRINCIPLES</span>
+        <div class="rule flex-1"></div>
+        <div class="flex items-end gap-1.5" data-decor aria-hidden="true">
+          <div style="width:26px;height:10px;border-radius:3px;background:var(--sky-tint)"></div>
+          <div style="width:26px;height:15px;border-radius:3px;background:var(--sky);margin-bottom:6px"></div>
+          <div style="width:26px;height:20px;border-radius:3px;background:var(--primary);margin-bottom:12px"></div>
+        </div>
+      </div>
+      <div class="card flex-1 flex flex-col justify-center mt-3.5" style="padding:6px 20px">
+        <div class="flex items-center gap-4 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">north_east</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:15.5px;font-weight:700;color:var(--primary-deep)">Entrance</div>
+            <p style="font-size:13.5px;line-height:1.5;color:var(--ink-2);margin-top:2px">content fades and rises 12px as sections enter view</p>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-center gap-4 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">center_focus_strong</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:15.5px;font-weight:700;color:var(--primary-deep)">Hierarchy</div>
+            <p style="font-size:13.5px;line-height:1.5;color:var(--ink-2);margin-top:2px">the eye is guided to the QR card and the sign-up actions</p>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="flex items-center gap-4 py-4">
+          <div class="icon-circle"><span class="material-icons md-22" style="color:var(--primary)">pause_circle_outline</span></div>
+          <div>
+            <div style="font-family:var(--font-heading);font-size:15.5px;font-weight:700;color:var(--primary-deep)">Restraint</div>
+            <p style="font-size:13.5px;line-height:1.5;color:var(--ink-2);margin-top:2px">dashboards and records stay still: data screens are for reading, not for dancing</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- footer -->
+  <footer class="mt-5 shrink-0">
+    <div class="rule"></div>
+    <div class="flex items-center gap-2.5 pt-3">
+      <span class="material-icons md-18" style="color:var(--primary)">auto_awesome</span>
+      <p style="font-size:13.5px;color:var(--ink-2)">The <strong style="color:var(--ink)">“unslop” design method</strong>: motion may clarify, never decorate.</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

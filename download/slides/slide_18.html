@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Slide 18 — The supporting cast</title>
+<link rel="stylesheet" href="global.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+  body{margin:0;background:var(--bg)}
+  .dep-name{font-family:var(--font-heading);font-size:40px;font-weight:700;letter-spacing:-0.015em;line-height:1.08;color:var(--ink)}
+  .role-tag{font-family:var(--font-heading);font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--primary)}
+  .idx-num{font-family:var(--font-num);font-size:26px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .icon-sq{width:36px;height:36px;border-radius:10px;background:var(--sky-tint);border:1px solid #BBDEFB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .pkg{font-family:var(--font-heading);font-size:15.5px;font-weight:700;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="slide flex flex-col" style="padding:44px 56px 36px">
+
+  <!-- dependency header pattern -->
+  <header class="shrink-0">
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex gap-2">
+          <span class="chip chip-blue">sonner ^2.0.6</span>
+          <span class="chip">date-fns ^4.1.0</span>
+        </div>
+        <h1 class="dep-name mt-4">The supporting cast</h1>
+        <div class="flex items-center gap-3 mt-3">
+          <div class="accent-bar" style="height:3px;width:36px"></div>
+          <span class="role-tag">SMALL LIBRARIES, DAILY IMPACT</span>
+        </div>
+      </div>
+      <div class="text-right pt-1 shrink-0">
+        <div class="idx-num">12 <span style="color:var(--ink-3);font-weight:500">/ 12</span></div>
+        <div style="font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink-2);margin-top:6px">DEPENDENCY</div>
+      </div>
+    </div>
+    <div class="rule mt-5"></div>
+  </header>
+
+  <!-- body: 3 x 2 mini grid -->
+  <main class="flex-1 flex flex-col mt-6 min-h-0">
+    <p style="font-size:15px;color:var(--ink-2)">A dozen small utilities do quiet, constant work — <strong style="color:var(--ink)">here are the six you would meet first</strong>.</p>
+    <div class="flex-1 grid grid-cols-3 grid-rows-2 gap-4 mt-4 min-h-0">
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">notifications_active</span></div>
+          <span class="pkg">sonner</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">toast notifications for every approve/deny and save action <strong style="color:var(--primary-deep)">(11 files)</strong></p>
+      </div>
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">calendar_today</span></div>
+          <span class="pkg">date-fns</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">formats every date shown, from record dates to next-due vaccination <strong style="color:var(--primary-deep)">(4 files)</strong></p>
+      </div>
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">swipe</span></div>
+          <span class="pkg">vaul</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">the mobile drawer that carries the QR health card</p>
+      </div>
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">keyboard</span></div>
+          <span class="pkg">cmdk</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">the command palette pattern behind quick actions</p>
+      </div>
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">view_carousel</span></div>
+          <span class="pkg">embla-carousel</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">campaign and awareness content carousels</p>
+      </div>
+      <div class="card flex flex-col justify-center" style="padding:16px 20px">
+        <div class="flex items-center gap-3">
+          <div class="icon-sq"><span class="material-icons md-22" style="color:var(--primary)">event</span></div>
+          <span class="pkg">react-day-picker</span>
+        </div>
+        <p style="font-size:13px;line-height:1.5;color:var(--ink-2);margin-top:10px">the date pickers on records and events</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="mt-5 shrink-0">
+    <div class="rule"></div>
+    <div class="flex items-start gap-2.5 pt-3">
+      <span class="material-icons md-18" style="color:var(--primary);margin-top:1px">verified</span>
+      <p style="font-size:13.5px;line-height:1.5;color:var(--ink-2)">Every one earns its place — nothing ships in <strong style="color:var(--ink)">package.json</strong> without a call site in <strong style="color:var(--ink)">src/</strong>. <strong style="color:var(--ink)">next-auth</strong> and <strong style="color:var(--ink)">next-intl</strong> were evaluated and consciously replaced by a custom session + custom i18n, built smaller.</p>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

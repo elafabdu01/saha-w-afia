@@ -1,0 +1,134 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap');
+
+/* ============ Saha w Afia deck — Paper & Medical Blue ============ */
+:root {
+  /* palette */
+  --bg: #F7F5F0;            /* warm paper */
+  --bg-deep: #EFECE3;       /* deeper paper for panels */
+  --ink: #1C1B18;           /* graphite primary text */
+  --ink-2: #57534A;         /* secondary text */
+  --ink-3: #8A8578;         /* tertiary/caption text */
+  --primary: #1565C0;       /* medical blue accent */
+  --primary-deep: #0D47A1;  /* pressed blue */
+  --sky: #64B5F6;           /* light blue */
+  --sky-tint: #E3F2FD;      /* blue wash */
+  --card: #FFFFFF;          /* card surface */
+  --line: #E2DED2;          /* warm hairline */
+  --ok: #2E7D32;
+  --warn: #E65100;
+
+  /* typography tokens (families + sizes only — no bundled classes) */
+  --font-heading: 'Space Grotesk', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-num: 'Space Grotesk', 'Inter', sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+
+  --fs-display: 58px;
+  --fs-h1: 38px;
+  --fs-h2: 26px;
+  --fs-h3: 19px;
+  --fs-body: 15.5px;
+  --fs-small: 13px;
+  --fs-micro: 11px;
+}
+
+/* slide canvas */
+.slide {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+/* surfaces */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.panel {
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.blue-panel {
+  background: var(--sky-tint);
+  border: 1px solid #BBDEFB;
+  border-radius: 16px;
+}
+.ink-panel {
+  background: var(--ink);
+  color: #F5F2EA;
+  border-radius: 16px;
+}
+
+/* small chips / badges */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 4px 12px;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.chip-blue {
+  border-color: #BBDEFB;
+  background: var(--sky-tint);
+  color: var(--primary-deep);
+}
+.chip-ink {
+  background: var(--ink);
+  color: #F5F2EA;
+  border-color: var(--ink);
+}
+
+/* kicker + rules */
+.kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.rule { height: 1px; background: var(--line); }
+.accent-bar { width: 44px; height: 4px; border-radius: 2px; background: var(--primary); }
+
+/* stat numbers */
+.stat-num {
+  font-family: var(--font-num);
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* icon sizing for material icons */
+.material-icons.md-18 { font-size: 18px; }
+.material-icons.md-22 { font-size: 22px; }
+.material-icons.md-28 { font-size: 28px; }
+
+/* screenshot frame */
+.shot {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(28, 27, 24, 0.10);
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+
+/* arabic text helper (font family only) */
+.ar { font-family: var(--font-ar); direction: rtl; }
+
+/* hidden speaker-notes container (unused when notes = none) */
+[data-notes] { display: none; }
