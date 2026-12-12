@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 794px 1123px; margin: 0; }
+    :root {
+      --c-bg: #0a1628;
+      --c-accent: #4da8da;
+      --c-text: #e8f0f8;
+      --c-muted: #7a9bb8;
+      --c-glow: #2d7ab3;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      width: 794px; height: 1123px;
+      background: var(--c-bg);
+      color: var(--c-text);
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.4); }
+    }
+    .cover { width: 794px; height: 1123px; position: relative; border: none; outline: none; box-shadow: none; }
+
+    /* Layer 1 - background glow (clipped) */
+    .layer-bg {
+      position: absolute; inset: 0; overflow: hidden; z-index: 1;
+    }
+    .glow-a {
+      position: absolute; top: -120px; left: -100px;
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(45,122,179,0.10) 0%, rgba(45,122,179,0.0) 70%);
+    }
+    .glow-b {
+      position: absolute; bottom: -140px; right: -80px;
+      width: 560px; height: 560px;
+      background: radial-gradient(circle, rgba(45,122,179,0.09) 0%, rgba(45,122,179,0.0) 70%);
+    }
+
+    /* Layer 2 - luminous rectangular frame */
+    .layer-frame { position: absolute; inset: 0; z-index: 2; }
+    .frame {
+      position: absolute;
+      top: 80px; bottom: 80px; left: 60px; right: 60px;
+      border: 2px solid var(--c-accent);
+    }
+
+    /* Layer 3 - content */
+    .layer-content { position: absolute; inset: 0; z-index: 3; }
+    .kicker {
+      position: absolute; left: 110px; top: 135px;
+      font-size: 11pt; font-weight: 300;
+      color: var(--c-accent);
+      letter-spacing: 5px; text-transform: uppercase;
+    }
+    .hero {
+      position: absolute; left: 110px; top: 236px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 50pt; font-weight: 900; line-height: 1.15;
+      color: var(--c-text);
+      text-shadow: 0 0 24px rgba(77,168,218,0.35);
+      max-width: 560px;
+    }
+    .summary {
+      position: absolute; left: 110px; top: 505px;
+      font-size: 15pt; font-weight: 400; line-height: 1.7;
+      color: var(--c-muted);
+      max-width: 520px;
+    }
+    .org {
+      position: absolute; left: 110px; top: 730px;
+      font-size: 18pt; font-weight: 500;
+      color: var(--c-text);
+    }
+    .org-sub {
+      position: absolute; left: 110px; top: 775px;
+      font-size: 12pt; font-weight: 400;
+      color: var(--c-muted);
+      letter-spacing: 0.5px;
+    }
+    .footer-line {
+      position: absolute; left: 110px; top: 995px;
+      font-size: 10pt; font-weight: 400;
+      color: var(--c-muted);
+      letter-spacing: 3px; text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="layer-bg">
+      <div class="glow-a"></div>
+      <div class="glow-b"></div>
+    </div>
+    <div class="layer-frame">
+      <div class="frame"></div>
+    </div>
+    <div class="layer-content">
+      <div class="kicker">University Board Defense &middot; Preparation Pack</div>
+      <div class="hero">Saha w Afia<br>Defense Pack</div>
+      <div class="summary">
+        Twenty-five predicted board questions with two-level answers, a numbers
+        sheet to memorise, a timed demo run sheet, and a one-page map of every
+        folder in the codebase &mdash; prepared for the final-year defense of the
+        Saha w Afia bilingual health platform.
+      </div>
+      <div class="org">Health &amp; Beyond &middot; Final-Year Project</div>
+      <div class="org-sub">Bilingual digital health platform for Sudan &mdash; Next.js 16 &middot; Prisma 6 &middot; SQLite</div>
+      <div class="footer-line">December 2026 &middot; Saha w Afia &mdash; Health &amp; Wellness</div>
+    </div>
+  </div>
+</body>
+</html>
