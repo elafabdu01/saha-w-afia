@@ -3,12 +3,19 @@
 The app ships with **SQLite** (a file on disk). Vercel's serverless functions
 have **no persistent disk**, so each request could see a different, empty
 database. That is the only real blocker — everything else in this repo is
-Vercel-ready already (Prisma client is generated on install via `postinstall`,
-the query engine is packaged via `serverExternalPackages`, sessions are
-cookie-based, and the database self-seeds on first request).
+Vercel-ready already (the query engine is packaged via `serverExternalPackages`,
+sessions are cookie-based, and the database self-seeds on first request).
 
-The fix: point Prisma at a hosted **Postgres** (free on Neon) and set two env
-vars in Vercel. Total time is about 15 minutes.
+The Postgres switch is already wired up in this repo:
+
+- `prisma/schema.postgres.prisma` — PostgreSQL datasource (`DATABASE_URL` +
+  `DIRECT_URL`), identical models to the SQLite schema.
+- `scripts/postinstall.cjs` — generates the client from the **Postgres** schema
+  when `VERCEL=1`, and from the **SQLite** schema everywhere else. No manual
+  schema editing before deploying.
+
+Your only job: create the hosted database, push the schema once, and set the
+env vars in Vercel — about 15 minutes total.
 
 ## Step 1 — Create a hosted Postgres database (Neon, free tier)
 
@@ -24,32 +31,18 @@ vars in Vercel. Total time is about 15 minutes.
    postgresql://USER:PASS@ep-xxxx.REGION.aws.neon.tech/neondb?sslmode=require
    ```
 
-## Step 2 — Switch Prisma from SQLite to Postgres
-
-Edit `prisma/schema.prisma`:
-
-```prisma
-datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
-}
-```
-
-Then push the schema and verify locally:
+## Step 2 — Create the tables in Neon (once, from your machine)
 
 ```bash
-# .env (never committed)
-DATABASE_URL="postgresql://...-pooler.../neondb?sslmode=require"
-DIRECT_URL="postgresql://.../neondb?sslmode=require"
-
-npm install        # triggers postinstall → prisma generate
-npm run db:push    # creates the tables in Neon (uses DIRECT_URL)
-npm run dev        # any API call auto-seeds the database on first request
+DATABASE_URL="postgresql://.../neondb?sslmode=require" \
+DIRECT_URL="postgresql://.../neondb?sslmode=require" \
+npm run db:push:pg
 ```
 
-Sign in with a demo account to confirm the cloud DB works
-(see "Demo accounts" below).
+`db:push:pg` uses the committed `prisma/schema.postgres.prisma` and the
+non-pooled `DIRECT_URL`. No local `.env` changes needed — local development
+keeps running on SQLite via `prisma/schema.prisma`. The demo data seeds
+itself on the first request after deploy (see Step 4).
 
 ## Step 3 — Deploy on Vercel
 
@@ -57,14 +50,16 @@ Sign in with a demo account to confirm the cloud DB works
    `elafabdu01/saha-w-afia`).
 2. Go to <https://vercel.com/new> and **Import** the repository.
    Vercel auto-detects Next.js — leave build settings untouched.
-3. Before clicking Deploy, add the environment variables:
+3. Before clicking Deploy, add the environment variables
+   (the build generates the Prisma client from the Postgres schema
+   automatically — `VERCEL=1` is set by Vercel itself):
 
    | Name | Value | Notes |
    | --- | --- | --- |
    | `DATABASE_URL` | pooled Neon URL + `&pgbouncer=true&connection_limit=1` | runtime queries |
    | `DIRECT_URL` | direct Neon URL | schema pushes |
    | `NEXT_PUBLIC_SITE_URL` | `https://<project>.vercel.app` | canonical links / metadata |
-   | `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | `false` | flip to `true` only for demos |
+   | `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | `false` | flip to `true` only for demos (e.g. the university defense) |
 
 4. Deploy. Build takes 2–3 minutes.
 
