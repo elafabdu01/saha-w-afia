@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { plexSans, plexArabic, plexMono } from "@/fonts/plex";
+import { redHatText, instrumentSans, sourceCodePro, plexArabic } from "@/fonts/plex";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1012" },
+    { media: "(prefers-color-scheme: light)", color: "#FCF9F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#131410" },
   ],
 };
 
@@ -57,7 +57,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${plexSans.variable} ${plexArabic.variable} ${plexMono.variable} antialiased bg-background text-foreground`}
+        className={`${redHatText.variable} ${instrumentSans.variable} ${sourceCodePro.variable} ${plexArabic.variable} antialiased bg-background text-foreground`}
       >
         <Providers>{children}</Providers>
       </body>

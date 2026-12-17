@@ -4,8 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---------------------------------------------------------------------------
-   Design tokens — one tinted neutral ramp (graphite), three text roles, one accent.
-   Values per the unslop spec §3.1; keep the shadcn variable names.
+   Design tokens — v2 "Saha w Afia" design system.
+   Warm alabaster paper surfaces + clinical cobalt blue, per docs/DESIGN-SYSTEM.md.
+   Light ramp: surface #FCF9F2 · container-low #F6F3EC · container #F1EEE7 ·
+   high #EBE8E1 · highest #E5E2DB · lowest (elevated cards) #FFFFFF.
+   Primary: accessible interactive #004D99; hover/containers move to #1565C0.
+   Keep the shadcn variable names so every existing component picks the ramp up.
 --------------------------------------------------------------------------- */
 @theme inline {
   --color-background: var(--background);
@@ -21,8 +25,11 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
 
-  --font-sans: var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Type stack: Instrument Sans body, Red Hat Text display, Plex Arabic for RTL,
+     Source Code Pro for patient IDs, blood groups and timestamps. */
+  --font-sans: var(--font-instrument-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-red-hat-text), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -44,138 +51,166 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-danger-container: var(--danger-container);
+  --color-on-danger-container: var(--on-danger-container);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* radii: chip 6 · control 8 · card 12 · panel 16 */
+  /* radii: chip 6 · control 8 · card 16 · panel 24 (design: rounded-square 7/32,
+     buttons 8, record cards 16/24) */
   --radius-sm: var(--radius-chip);
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-card);
   --radius-xl: var(--radius-panel);
   --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
   --radius-chip: 6px;
 
-  /* one easing curve, one fast duration for every transition-* utility */
+  /* motion: state changes 120ms ease-out; surfaces enter 220ms, exit 150ms */
   --default-transition-duration: var(--dur-fast);
   --default-transition-timing-function: var(--ease);
+
+  /* soft ambient shadow for primary focal cards (QR card, consent preview) */
+  --shadow-card: 0 12px 32px -8px rgb(28 28 24 / 0.08);
 }
 
 :root {
-  /* neutral ramp: graphite (app) */
-  --background: #FAFAFA;
-  --foreground: #18181B;
+  /* warm alabaster paper ramp (light) */
+  --background: #FCF9F2;
+  --foreground: #1C1C18;
   --card: #FFFFFF;
-  --card-foreground: #18181B;
+  --card-foreground: #1C1C18;
   --popover: #FFFFFF;
-  --popover-foreground: #18181B;
-  --secondary: #F4F4F5;
-  --secondary-foreground: #18181B;
-  --muted: #F4F4F5;
-  --muted-foreground: #686870;
-  --accent: #F4F4F5;
-  --accent-foreground: #18181B;
-  --text-2: #52525B;
-  --border: rgb(24 24 27 / 0.09);
-  --input: #8F8F98;
+  --popover-foreground: #1C1C18;
+  --secondary: #EBE8E1;
+  --secondary-foreground: #1C1C18;
+  --muted: #F1EEE7;
+  --muted-foreground: #424752;
+  --accent: #EBE8E1;
+  --accent-foreground: #1C1C18;
+  --text-2: #424752;
+  --border: #C2C6D4;
+  --input: #727783;
 
-  /* one accent (Material blue, the colour the code already documented) */
-  --primary: #1565C0;
+  /* cobalt: accessible interactive primary, brand-container hover */
+  --primary: #004D99;
   --primary-foreground: #FFFFFF;
-  --ring: #1565C0;
+  --primary-hover: #1565C0;
+  --primary-container: #1565C0;
+  --on-primary-container: #FFFFFF;
+  --secondary-container: #C0D5FF;
+  --on-secondary-container: #1B3052;
+  --ring: #004D99;
 
-  /* semantic: used only for meaning */
-  --success: #2E7D32;
-  --danger: #C62828;
-  --warning: #9A5B00;
+  /* semantic: success strictly for granted consent / verified / complete */
+  --success: #1B6E3A;
+  --success-container: #D3F2DD;
+  --on-success-container: #0B3D1D;
+  --danger: #BA1A1A;
+  --danger-container: #FFDAD6;
+  --on-danger-container: #93000A;
+  --warning: #813900;
   --destructive: var(--danger);
 
-  /* heatmap: one hue, 4 steps */
-  --heat-0: #F4F4F5;
+  /* heatmap: one hue, 4 steps on the warm ramp */
+  --heat-0: #F1EEE7;
   --heat-1: #DCE9F7;
   --heat-2: #A9C8EC;
   --heat-3: #5F9AD6;
-  --heat-4: #1565C0;
+  --heat-4: #004D99;
 
-  --radius: 12px;
+  --radius: 16px;
 
-  --sidebar: #FAFAFA;
-  --sidebar-foreground: #18181B;
+  --sidebar: #F6F3EC;
+  --sidebar-foreground: #1C1C18;
   --sidebar-primary: #1565C0;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F4F4F5;
-  --sidebar-accent-foreground: #18181B;
-  --sidebar-border: rgb(24 24 27 / 0.09);
-  --sidebar-ring: #1565C0;
+  --sidebar-accent: #EBE8E1;
+  --sidebar-accent-foreground: #1C1C18;
+  --sidebar-border: #C2C6D4;
+  --sidebar-ring: #004D99;
 
   /* motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
   --dur-fast: 120ms;
   --dur: 200ms;
-  --dur-enter: 300ms;
+  --dur-enter: 220ms;
 }
 
 .dark {
-  --background: #0F1012;
-  --foreground: #F4F4F5;
-  --card: #16171A;
-  --card-foreground: #F4F4F5;
-  --popover: #16171A;
-  --popover-foreground: #F4F4F5;
-  --secondary: #1E2024;
-  --secondary-foreground: #F4F4F5;
-  --muted: #1E2024;
-  --muted-foreground: #A1A1AA;
-  --accent: #1E2024;
-  --accent-foreground: #F4F4F5;
-  --text-2: #C4C4CA;
-  --border: rgb(250 250 250 / 0.09);
-  --input: #6B6C74;
-  --primary: #64B5F6;
-  --primary-foreground: #0D2B45;
-  --ring: #64B5F6;
+  --background: #131410;
+  --foreground: #E5E2DB;
+  --card: #1C1C18;
+  --card-foreground: #E5E2DB;
+  --popover: #20201C;
+  --popover-foreground: #E5E2DB;
+  --secondary: #2A2A26;
+  --secondary-foreground: #E5E2DB;
+  --muted: #20201C;
+  --muted-foreground: #C2C6D4;
+  --accent: #2A2A26;
+  --accent-foreground: #E5E2DB;
+  --text-2: #C2C6D4;
+  --border: #424752;
+  --input: #8C919D;
+  --primary: #A9C7FF;
+  --primary-foreground: #003063;
+  --primary-hover: #1565C0;
+  --primary-container: #1565C0;
+  --on-primary-container: #FFFFFF;
+  --secondary-container: #32476A;
+  --on-secondary-container: #D6E3FF;
+  --ring: #A9C7FF;
   --success: #66BB6A;
-  --danger: #EF9A9A;
-  --warning: #FFB74D;
-  --heat-0: #1E2024;
+  --danger: #FFB4AB;
+  --warning: #FFB68C;
+  --heat-0: #20201C;
   --heat-1: #1B2A3A;
   --heat-2: #234A72;
   --heat-3: #2F6FAE;
-  --heat-4: #64B5F6;
-  --sidebar: #0F1012;
-  --sidebar-foreground: #F4F4F5;
-  --sidebar-primary: #64B5F6;
-  --sidebar-primary-foreground: #0D2B45;
-  --sidebar-accent: #1E2024;
-  --sidebar-accent-foreground: #F4F4F5;
-  --sidebar-border: rgb(250 250 250 / 0.09);
-  --sidebar-ring: #64B5F6;
+  --heat-4: #A9C7FF;
+  --sidebar: #1C1C18;
+  --sidebar-foreground: #E5E2DB;
+  --sidebar-primary: #A9C7FF;
+  --sidebar-primary-foreground: #003063;
+  --sidebar-accent: #2A2A26;
+  --sidebar-accent-foreground: #E5E2DB;
+  --sidebar-border: #424752;
+  --sidebar-ring: #A9C7FF;
 }
 
-/* Public pages (landing, login, register) tint the ramp toward paper. */
+/* Public pages (landing, login, register) live directly on the paper ramp. */
 .theme-paper {
-  --background: #F7F5F0;
-  --foreground: #1C1B18;
+  --background: #FCF9F2;
+  --foreground: #1C1C18;
   --card: #FFFFFF;
-  --muted: #EFEBE3;
-  --muted-foreground: #6A655D;
-  --text-2: #4A463F;
-  --border: rgb(28 27 24 / 0.1);
-  --primary: #1565C0;
+  --muted: #F6F3EC;
+  --muted-foreground: #424752;
+  --text-2: #424752;
+  --border: #C2C6D4;
+  --primary: #004D99;
 }
 .dark .theme-paper {
   /* paper does not exist in dark: fall back to the app dark ramp */
-  --background: #0F1012;
-  --foreground: #F4F4F5;
-  --card: #16171A;
-  --muted: #1E2024;
-  --muted-foreground: #A1A1AA;
-  --text-2: #C4C4CA;
-  --border: rgb(250 250 250 / 0.09);
-  --primary: #64B5F6;
+  --background: #131410;
+  --foreground: #E5E2DB;
+  --card: #1C1C18;
+  --muted: #20201C;
+  --muted-foreground: #C2C6D4;
+  --text-2: #C2C6D4;
+  --border: #424752;
+  --primary: #A9C7FF;
 }
 
 @layer base {
@@ -194,14 +229,14 @@
 @layer utilities {
   .scrollbar-slim {
     scrollbar-width: thin;
-    scrollbar-color: rgb(24 24 27 / 35%) transparent;
+    scrollbar-color: rgb(66 71 82 / 35%) transparent;
   }
   .scrollbar-slim::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   .scrollbar-slim::-webkit-scrollbar-thumb {
-    background: rgb(24 24 27 / 35%);
+    background: rgb(66 71 82 / 35%);
     border-radius: 9999px;
   }
 
@@ -211,6 +246,11 @@
   }
   .enter-rise-delay {
     animation-delay: 50ms;
+  }
+
+  /* Soft ambient shadow for primary focal cards (design: elevation section). */
+  .shadow-card {
+    box-shadow: var(--shadow-card);
   }
 }
 
@@ -239,7 +279,7 @@ html[lang="ar"] * {
   letter-spacing: 0 !important;
 }
 html[lang="ar"] body {
-  font-family: var(--font-plex-arabic), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-plex-arabic), var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
 }
 html[lang="ar"] .font-mono {
   direction: ltr;

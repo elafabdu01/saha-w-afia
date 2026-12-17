@@ -89,7 +89,7 @@ export function HealthCard({
       dir={undefined}
       className={cn(
         "rounded-panel border border-border bg-card p-5 text-foreground",
-        floating && "shadow-[0_16px_40px_-20px_rgb(24_24_27/0.35)]",
+        floating && "shadow-card",
         className
       )}
     >
