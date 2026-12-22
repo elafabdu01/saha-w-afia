@@ -1,33 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { redHatText, instrumentSans, sourceCodePro, plexArabic } from "@/fonts/plex";
+import { plexSans, plexArabic, plexMono } from "@/fonts/plex";
 import "./globals.css";
 import { Providers } from "./providers";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://saha-w-afia.vercel.app";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "Saha w Afia — Your health record, with you at every clinic",
+  metadataBase: new URL(SITE_URL), // fixes the localhost og:image
+  title: {
+    default: "Saha w Afia | Your health record, with you at every clinic",
+    template: "%s | Saha w Afia",
+  },
   description:
-    "Keep your medical history, vaccinations and doctor access in one file. A doctor opens it with your QR card, and only after you approve — in Arabic and English.",
+    "Keep your medical history, vaccinations and doctor access in one file. A doctor opens it with your QR card, and only after you approve. In Arabic and English.",
   applicationName: "Saha w Afia",
   keywords: [
     "health records", "Sudan", "medical records", "vaccination tracker",
     "find doctors", "patient platform", "صحة", "السودان", "سجلات طبية",
   ],
   icons: { icon: "/favicon.svg" },
+  alternates: { canonical: "/", languages: { en: "/", ar: "/ar", "x-default": "/" } },
   openGraph: {
-    title: "Saha w Afia",
-    description:
-      "Your health record, with you at every clinic: records, vaccinations, nearby doctors across Sudan — private by default, in Arabic and English.",
+    title: "Your health record, with you at every clinic",
+    description: "Records, vaccinations and nearby doctors across Sudan. Private by default, in Arabic and English.",
     type: "website",
     siteName: "Saha w Afia",
-    locale: "en",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Saha w Afia" }],
+    url: "/",
+    locale: "en_US",
+    alternateLocale: ["ar_SD"],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Saha w Afia: your health record, with you at every clinic" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Saha w Afia",
-    description:
-      "Records, vaccinations and nearby doctors across Sudan — private by default.",
+    title: "Your health record, with you at every clinic",
+    description: "Records, vaccinations and nearby doctors across Sudan. Private by default.",
     images: ["/og-image.png"],
   },
 };
@@ -35,7 +41,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#FCF9F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#131410" },
+    { media: "(prefers-color-scheme: dark)", color: "#131209" },
   ],
 };
 
@@ -57,7 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${redHatText.variable} ${instrumentSans.variable} ${sourceCodePro.variable} ${plexArabic.variable} antialiased bg-background text-foreground`}
+        className={`${plexSans.variable} ${plexArabic.variable} ${plexMono.variable} antialiased bg-background text-foreground`}
       >
         <Providers>{children}</Providers>
       </body>

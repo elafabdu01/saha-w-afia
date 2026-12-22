@@ -88,25 +88,25 @@ export function HealthCard({
       ref={ref}
       dir={undefined}
       className={cn(
-        "rounded-panel border border-border bg-card p-5 text-foreground",
+        "rounded-card border border-border bg-card p-6 text-foreground",
         floating && "shadow-card",
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-xs font-medium leading-4">
+        <span className="caption-4 inline-flex items-center gap-2">
           <BrandGlyph className="size-4" />
           {appName}
         </span>
-        <span className="text-xs leading-4 text-muted-foreground">{roleLabel}</span>
+        <span className="caption-5 text-muted-foreground">{roleLabel}</span>
       </div>
 
-      <p className="mt-4 text-xl font-medium leading-7">{name}</p>
+      <p className="title-1 mt-4">{name}</p>
       <div className="mt-3">
         <FileNumber value={fileNumber} label={fileLabel} onCopy={copyLabel ? copy : undefined} copied={copied} copyLabel={copyLabel} />
       </div>
       {bloodGroup ? (
-        <p className="mt-3 text-sm leading-5 text-body">
+        <p className="body-6 mt-3 text-body">
           <span className="text-muted-foreground">{bloodGroupLabel}</span> · <span className="font-medium text-foreground">{bloodGroup}</span>
         </p>
       ) : null}
@@ -117,7 +117,7 @@ export function HealthCard({
         </span>
       </div>
 
-      <p className="mt-3 text-center text-xs leading-4 text-muted-foreground">{cardIssued ? hint : pendingLabel}</p>
+      <p className="caption-5 mt-3 text-center text-pretty text-muted-foreground">{cardIssued ? hint : pendingLabel}</p>
 
       {downloadLabel ? (
         <button

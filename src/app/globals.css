@@ -25,11 +25,11 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
 
-  /* Type stack: Instrument Sans body, Red Hat Text display, Plex Arabic for RTL,
-     Source Code Pro for patient IDs, blood groups and timestamps. */
-  --font-sans: var(--font-instrument-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-red-hat-text), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-source-code-pro), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* One typeface family: IBM Plex Sans (+ Plex Sans Arabic for RTL, Plex Mono
+     for patient IDs, blood groups, timestamps and landing step numbers). The
+     skill's approved fonts have no Arabic glyphs, so Plex stays. */
+  --font-sans: var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -76,7 +76,8 @@
   --radius-panel: 24px;
   --radius-chip: 6px;
 
-  /* motion: state changes 120ms ease-out; surfaces enter 220ms, exit 150ms */
+  /* motion: utilities read these per scope — the app keeps :root (120ms),
+     public pages (.theme-paper) override to 300ms on the weighted curve */
   --default-transition-duration: var(--dur-fast);
   --default-transition-timing-function: var(--ease);
 
@@ -145,21 +146,21 @@
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
   --dur-fast: 120ms;
   --dur: 200ms;
-  --dur-enter: 220ms;
 }
 
 .dark {
-  --background: #131410;
+  /* approved dark surfaces: #000000 #181818 #1F1F1F #272727 #313131 #131209 */
+  --background: #131209;
   --foreground: #E5E2DB;
-  --card: #1C1C18;
+  --card: #1F1F1F;
   --card-foreground: #E5E2DB;
-  --popover: #20201C;
+  --popover: #1F1F1F;
   --popover-foreground: #E5E2DB;
-  --secondary: #2A2A26;
+  --secondary: #272727;
   --secondary-foreground: #E5E2DB;
-  --muted: #20201C;
+  --muted: #272727;
   --muted-foreground: #C2C6D4;
-  --accent: #2A2A26;
+  --accent: #272727;
   --accent-foreground: #E5E2DB;
   --text-2: #C2C6D4;
   --border: #424752;
@@ -175,16 +176,16 @@
   --success: #66BB6A;
   --danger: #FFB4AB;
   --warning: #FFB68C;
-  --heat-0: #20201C;
+  --heat-0: #272727;
   --heat-1: #1B2A3A;
   --heat-2: #234A72;
   --heat-3: #2F6FAE;
   --heat-4: #A9C7FF;
-  --sidebar: #1C1C18;
+  --sidebar: #131209;
   --sidebar-foreground: #E5E2DB;
   --sidebar-primary: #A9C7FF;
   --sidebar-primary-foreground: #003063;
-  --sidebar-accent: #2A2A26;
+  --sidebar-accent: #272727;
   --sidebar-accent-foreground: #E5E2DB;
   --sidebar-border: #424752;
   --sidebar-ring: #A9C7FF;
@@ -192,6 +193,12 @@
 
 /* Public pages (landing, login, register) live directly on the paper ramp. */
 .theme-paper {
+  /* Skill motion: weighted curve, never shorter than 200ms. Scoped here so the
+     signed-in app keeps its own faster timings. Feeds every transition-*
+     utility through the @theme inline mapping above. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 300ms;
+
   --background: #FCF9F2;
   --foreground: #1C1C18;
   --card: #FFFFFF;
@@ -202,11 +209,11 @@
   --primary: #004D99;
 }
 .dark .theme-paper {
-  /* paper does not exist in dark: fall back to the app dark ramp */
-  --background: #131410;
+  /* paper does not exist in dark: fall back to the approved dark surfaces */
+  --background: #131209;
   --foreground: #E5E2DB;
-  --card: #1C1C18;
-  --muted: #20201C;
+  --card: #1F1F1F;
+  --muted: #272727;
   --muted-foreground: #C2C6D4;
   --text-2: #C2C6D4;
   --border: #424752;
@@ -240,37 +247,45 @@
     border-radius: 9999px;
   }
 
-  /* The one entrance animation in the product: the landing hero (fade + 8 px). */
-  .enter-rise {
-    animation: enter-rise var(--dur-enter) var(--ease) both;
-  }
-  .enter-rise-delay {
-    animation-delay: 50ms;
-  }
-
   /* Soft ambient shadow for primary focal cards (design: elevation section). */
   .shadow-card {
     box-shadow: var(--shadow-card);
   }
 }
 
-@keyframes enter-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
+/* ---------- Named text styles (one scale, every landing element) ----------
+   Each step brings its own line height: no custom leading-* on top. The only
+   documented exception: Arabic on 48/60px headings (see the RTL block below). */
+@utility heading-1 { @apply text-6xl font-semibold text-balance; }
+@utility heading-2 { @apply text-5xl font-semibold text-balance; }
+@utility heading-3 { @apply text-4xl font-semibold text-balance; }
+@utility heading-4 { @apply text-3xl font-semibold text-balance; }
+@utility heading-5 { @apply text-2xl font-semibold text-balance; }
+@utility heading-6 { @apply text-xl font-semibold text-balance; }
 
-@media (prefers-reduced-motion: reduce) {
-  .enter-rise,
-  .enter-rise-delay {
-    animation: none;
-  }
-}
+@utility title-1 { @apply text-xl font-medium; }
+@utility title-2 { @apply text-lg font-medium; }
+@utility title-3 { @apply text-base font-medium; }
+@utility title-4 { @apply text-sm font-medium; }
+@utility title-5 { @apply text-xs font-medium; }
+
+@utility body-1 { @apply text-base font-semibold text-pretty; }
+@utility body-2 { @apply text-base font-medium text-pretty; }
+@utility body-3 { @apply text-base font-normal text-pretty; }
+@utility body-4 { @apply text-sm font-semibold text-pretty; }
+@utility body-5 { @apply text-sm font-medium text-pretty; }
+@utility body-6 { @apply text-sm font-normal text-pretty; }
+
+@utility button-lg  { @apply text-lg font-semibold; }
+@utility button-md  { @apply text-base font-semibold; }
+@utility button-sm  { @apply text-sm font-semibold; }
+@utility button-xsm { @apply text-xs font-semibold; }
+
+@utility caption-1 { @apply text-sm font-medium; }
+@utility caption-2 { @apply text-sm font-normal; }
+@utility caption-3 { @apply text-xs font-semibold; }
+@utility caption-4 { @apply text-xs font-medium; }
+@utility caption-5 { @apply text-xs font-normal; }
 
 /* ---------- Arabic (RTL) typography ---------- */
 /* IBM Plex Sans Arabic is the second family in --font-sans; the browser falls
@@ -279,7 +294,7 @@ html[lang="ar"] * {
   letter-spacing: 0 !important;
 }
 html[lang="ar"] body {
-  font-family: var(--font-plex-arabic), var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-plex-arabic), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
 }
 html[lang="ar"] .font-mono {
   direction: ltr;

@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 type Props = {
   params: Promise<{ slug: string[] }>;
@@ -6,13 +6,30 @@ type Props = {
 };
 
 /**
- * The whole app is a hash-routed SPA served from "/" (see src/core/router).
- * Path deep links like /login or /dashboard have no Next.js page and would 404,
- * so send them to their hash equivalents (#/login, #/dashboard) instead.
+ * The signed-in app is a hash-routed SPA served from "/" (see src/core/router).
+ * Path deep links to KNOWN app sections (/login, /dashboard, …) have no Next.js
+ * page and would 404, so send them to their hash equivalents (#/login, …).
+ * Anything else is genuinely unknown and gets the real 404 page.
  */
+const APP_SEGMENTS = new Set([
+  "login",
+  "register",
+  "dashboard",
+  "records",
+  "scan",
+  "campaigns",
+  "doctors",
+  "notifications",
+  "events",
+  "profile",
+]);
+
 export default async function PathToHashRedirect({ params, searchParams }: Props) {
   const { slug } = await params;
   const sp = await searchParams;
+
+  const first = slug[0] ?? "";
+  if (!APP_SEGMENTS.has(first)) notFound();
 
   const qs = new URLSearchParams();
   for (const [key, value] of Object.entries(sp)) {

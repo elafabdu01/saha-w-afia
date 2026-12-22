@@ -1,513 +1,229 @@
 "use client";
 
-import { useState } from "react";
-import type { LucideIcon } from "lucide-react";
+import { useEffect, useMemo } from "react";
 import {
-  ArrowRight,
-  Bell,
-  Check,
-  FolderOpen,
-  History,
-  IdCard,
-  Languages,
-  Lock,
-  Menu,
-  QrCode,
-  ShieldCheck,
-  Stethoscope,
-  Syringe,
-  UserCheck,
-  X,
-} from "lucide-react";
+  ArrowRight, Check, FileText, MapPinArea, MegaphoneSimple, Syringe, UserCheck, X,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useAppRouter } from "@/core/router";
-import { useI18n } from "@/core/i18n";
-import { BrandMark } from "@/shared/components/Brand";
+import { translate, useI18n, type Lang, type TFn } from "@/core/i18n";
 import { HealthCard } from "@/shared/components/HealthCard";
+import { LandingNav } from "./landing/LandingNav";
+import { Reveal } from "./landing/Reveal";
+import { TaglineReveal } from "./landing/TaglineReveal";
+import { PublicStats } from "./landing/PublicStats";
+import { FaqSection, faqJsonLd } from "./landing/FaqSection";
+import { LandingFooter } from "./landing/LandingFooter";
 
-/** Fictional sample ID for the hero card (same 12-digit format as real cards). */
+/** Fictional sample ID for the hero card (same 12 digit format as real cards). */
 const SAMPLE_FILE_NUMBER = "249874672148";
-const SAMPLE_FILE_NUMBER_2 = "249114082391";
 
-/** One focus treatment for the page's quiet, non-shadcn controls. */
-const FOCUS_RING =
-  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+export default function LandingPage({ forceLang }: { forceLang?: Lang }) {
+  const store = useI18n();
+  const lang: Lang = forceLang ?? store.lang;
+  const t = useMemo<TFn>(() => (p, params) => translate(lang, p, params), [lang]);
 
-/** Smooth-scroll to a section id — anchors would fight the hash router. */
-const scrollTo = (id: string) =>
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // /ar keeps the app language in sync. "/" never overwrites a stored choice.
+  useEffect(() => {
+    if (forceLang === "ar" && store.lang !== "ar") store.setLang("ar");
+  }, [forceLang]); // eslint-disable-line react-hooks/exhaustive-deps
 
-/** Consent-demo states for the interactive preview card. */
-type ConsentState = "pending" | "granted" | "denied";
-
-/** Marketing page for signed-out visitors (route "/", fullBleed). */
-export default function LandingPage() {
-  const { navigate } = useAppRouter();
-  const { t, lang, setLang } = useI18n();
-  const [consent, setConsent] = useState<ConsentState>("pending");
-
-  const languageSwitch = (
-    <button
-      type="button"
-      onClick={() => setLang(lang === "en" ? "ar" : "en")}
-      className={`inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-ring ${FOCUS_RING}`}
-    >
-      <Languages className="size-4 text-primary" strokeWidth={1.5} aria-hidden />
-      <span>{lang === "en" ? "EN / عربي" : "عربي / EN"}</span>
-    </button>
-  );
-
-  const navLinks: Array<{ id: string; label: string }> = [
-    { id: "patients", label: t("landing.navPatients") },
-    { id: "doctors", label: t("landing.navDoctors") },
-    { id: "consent", label: t("landing.navConsent") },
-    { id: "extras", label: t("landing.navCampaigns") },
+  const benefits = [
+    { icon: FileText, title: t("landing.b1t"), body: t("landing.b1d") },
+    { icon: Syringe, title: t("landing.b2t"), body: t("landing.b2d") },
+    { icon: MapPinArea, title: t("landing.b3t"), body: t("landing.b3d") },
+    { icon: MegaphoneSimple, title: t("landing.b4t"), body: t("landing.b4d") },
   ];
-
-  const trustSignals: Array<{ icon: LucideIcon; label: string }> = [
-    { icon: IdCard, label: t("landing.trustId") },
-    { icon: ShieldCheck, label: t("landing.trustConsent") },
-    { icon: Languages, label: t("landing.trustBilingual") },
-  ];
-
-  const timeline = [
-    { left: t("landing.tl1l"), date: t("landing.tl1d") },
-    { left: t("landing.tl2l"), date: t("landing.tl2d") },
-    { left: t("landing.tl3l"), date: t("landing.tl3d") },
-  ];
-
-  const consentBullets: Array<{ icon: LucideIcon; label: string }> = [
-    { icon: Bell, label: t("landing.consentB1") },
-    { icon: UserCheck, label: t("landing.consentB2") },
-    { icon: History, label: t("landing.consentB3") },
-  ];
-
-  const extras: Array<{ icon: LucideIcon; title: string; body: string }> = [
-    { icon: Syringe, title: t("landing.campaignsTitle"), body: t("landing.campaignsBody") },
-    { icon: Stethoscope, title: t("landing.directoryTitle"), body: t("landing.directoryBody") },
-    { icon: Languages, title: t("landing.bilingualTitle"), body: t("landing.bilingualBody") },
-  ];
-
-  const badgeClass =
-    consent === "granted"
-      ? "bg-success-container text-on-success-container"
-      : consent === "denied"
-        ? "bg-danger-container text-on-danger-container"
-        : "bg-secondary-container text-on-secondary-container";
-  const badgeText =
-    consent === "granted"
-      ? t("landing.consentGranted")
-      : consent === "denied"
-        ? t("landing.consentDenied")
-        : t("landing.consentPending");
+  const steps = [1, 2, 3].map((n) => ({
+    n: `0${n}`, title: t(`landing.how${n}t`), body: t(`landing.how${n}d`),
+  }));
 
   return (
-    <div className="theme-paper min-h-svh bg-background text-foreground">
+    <div
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className="theme-paper min-h-svh bg-background text-foreground"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(t)) }}
+      />
       <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        href="#main"
+        className="button-sm sr-only rounded-control bg-card px-3 py-2 focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[60] focus:ring-2 focus:ring-ring"
       >
         {t("nav.skipToContent")}
       </a>
 
-      {/* Top navigation */}
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-4 px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className={`flex shrink-0 items-center gap-2 rounded-control ${FOCUS_RING}`}
-            aria-label={t("common.appName")}
-          >
-            <BrandMark
-              name={t("common.appName")}
-              glyphClassName="size-6"
-              className="[&_p]:text-base [&_p]:leading-6"
+      <LandingNav
+        t={t}
+        lang={lang}
+        onSwitchLang={() => store.setLang(lang === "en" ? "ar" : "en")}
+      />
+
+      <main id="main" className="mx-auto w-full max-w-[1200px] px-6 lg:px-8">
+        {/* 1. Hero */}
+        <section className="grid items-center gap-12 pb-16 pt-24 lg:grid-cols-[minmax(0,680px)_minmax(0,1fr)] lg:pb-24">
+          <Reveal>
+            <h1 className="heading-4 sm:heading-2 lg:heading-1 max-w-[680px] bg-linear-to-r from-[#000000] to-[#666666] bg-clip-text text-transparent rtl:bg-linear-to-l dark:from-[#FFFFFF] dark:to-[#9B9B9B]">
+              <span className="block">{t("landing.headline1")}</span>
+              <span className="block">{t("landing.headline2")}</span>
+              <span className="block">{t("landing.headline3")}</span>
+            </h1>
+            <p className="title-2 mt-6 max-w-[680px] text-body text-pretty">{t("landing.sub")}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="landing">
+                <a href="#/register">
+                  {t("landing.ctaCreate")}
+                  <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
+                </a>
+              </Button>
+              <Button asChild variant="ghost" size="landing">
+                <a href="#/login">{t("landing.signIn")}</a>
+              </Button>
+            </div>
+            <p className="caption-2 mt-4 max-w-[680px] text-muted-foreground">{t("landing.proofLine")}</p>
+          </Reveal>
+
+          <Reveal delay={0.1} className="w-full max-w-[420px] lg:justify-self-end">
+            <HealthCard
+              floating
+              appName={t("common.appName")}
+              name={t("landing.samplePatientName")}
+              roleLabel={t("roles.patient")}
+              fileNumber={SAMPLE_FILE_NUMBER}
+              fileLabel={t("profile.idCard")}
+              bloodGroup="O+"
+              bloodGroupLabel={t("profile.bloodGroup")}
+              qrValue={SAMPLE_FILE_NUMBER}
+              cardIssued
+              pendingLabel={t("profile.cardPending")}
+              hint={t("profile.scanHint")}
             />
-            <span className="hidden text-sm text-muted-foreground sm:inline" dir="rtl" lang="ar">
-              صحة وعافية
-            </span>
-          </button>
-
-          <nav aria-label={t("nav.primaryNav")} className="hidden items-center gap-6 md:flex">
-            {navLinks.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => scrollTo(l.id)}
-                className={`text-sm text-muted-foreground transition-colors hover:text-primary ${FOCUS_RING}`}
-              >
-                {l.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {languageSwitch}
-            <Button className="hidden sm:inline-flex" onClick={() => navigate("/register")}>
-              {t("landing.ctaCreate")}
-            </Button>
-          </div>
-
-          <div className="flex items-center gap-1 md:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t("nav.openNav")}>
-                  <Menu className="size-[18px]" strokeWidth={1.5} aria-hidden />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {navLinks.map((l) => (
-                  <DropdownMenuItem key={l.id} onClick={() => scrollTo(l.id)}>
-                    {l.label}
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuItem onClick={() => navigate("/login")}>
-                  {t("landing.signIn")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLang(lang === "en" ? "ar" : "en")}>
-                  <span>{lang === "en" ? "العربية" : "English"}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </header>
-
-      <main id="main-content" tabIndex={-1} className="w-full focus:outline-none">
-        {/* Hero */}
-        <section className="mx-auto w-full max-w-6xl px-6 py-16 md:py-20 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="enter-rise flex flex-col gap-5 lg:col-span-7">
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="font-medium text-primary" dir="rtl" lang="ar">
-                  صحة وعافية
-                </span>
-                <span aria-hidden>·</span>
-                <span>{t("landing.kickerTagline")}</span>
-              </p>
-
-              <h1 className="font-display text-[32px] font-normal leading-[38px] tracking-tight text-balance md:text-[48px] md:leading-[56px]">
-                {t("landing.headline")}
-              </h1>
-
-              <p className="max-w-prose text-pretty text-lg leading-7 text-body">
-                {t("landing.sub")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Button size="lg" onClick={() => navigate("/register")}>
-                  {t("landing.ctaCreate")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => scrollTo("doctors")}
-                >
-                  {t("landing.ctaDoctors")}
-                </Button>
-              </div>
-
-              <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-muted-foreground">
-                {trustSignals.map((s) => (
-                  <li key={s.label} className="flex items-center gap-2 text-sm">
-                    <s.icon className="size-4 text-primary" strokeWidth={1.5} aria-hidden />
-                    {s.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Patient digital ID & QR card */}
-            <div className="enter-rise enter-rise-delay mx-auto w-full max-w-sm lg:col-span-5 lg:mx-0 lg:justify-self-end">
-              <HealthCard
-                floating
-                appName={t("common.appName")}
-                name={t("landing.samplePatientName")}
-                roleLabel={t("roles.patient")}
-                fileNumber={SAMPLE_FILE_NUMBER}
-                fileLabel={t("profile.idCard")}
-                bloodGroup="O+"
-                bloodGroupLabel={t("profile.bloodGroup")}
-                qrValue={SAMPLE_FILE_NUMBER}
-                cardIssued
-                pendingLabel={t("profile.cardPending")}
-                hint={t("landing.cardScanHint")}
-              />
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                  {t("landing.tagConditions")}
-                </span>
-                <span className="rounded-full bg-secondary-container px-3 py-1 text-xs font-medium text-on-secondary-container">
-                  {t("landing.tagVaccinations")}
-                </span>
-              </div>
-            </div>
-          </div>
+          </Reveal>
         </section>
 
-        {/* Patients & doctors */}
-        <section id="patients" className="scroll-mt-20 border-y bg-muted py-16 md:py-20">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 lg:px-8">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <h2 className="font-display text-[26px] font-medium leading-8 text-balance md:text-[36px] md:leading-[44px]">
-                {t("landing.connectedTitle")}
-              </h2>
-              <p className="text-pretty text-lg leading-7 text-body">{t("landing.connectedBody")}</p>
-            </div>
-
-            <div id="doctors" className="grid scroll-mt-20 items-stretch gap-6 lg:grid-cols-2">
-              {/* Patient card */}
-              <article className="flex h-full flex-col justify-between gap-6 rounded-card border bg-card p-6 shadow-card md:p-8">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center gap-2">
-                    <FolderOpen className="size-6 text-primary" strokeWidth={1.5} aria-hidden />
-                    <h3 className="font-display text-2xl font-medium leading-8">
-                      {t("landing.forPatientsTitle")}
-                    </h3>
-                  </div>
-                  <p className="text-pretty text-[15px] leading-6 text-body">
-                    {t("landing.forPatientsBody")}
+        {/* 2. Problem to solution, with the approval mock */}
+        <section aria-labelledby="lead-heading" className="grid items-center gap-10 border-t py-16 lg:grid-cols-2 lg:py-24">
+          <Reveal>
+            <h2 id="lead-heading" className="heading-5 md:heading-3">{t("landing.leadTitle")}</h2>
+            <p className="body-3 mt-4 max-w-[48ch] text-body">{t("landing.problemBody")}</p>
+            <p className="body-3 mt-4 max-w-[48ch] text-body">{t("landing.leadBody")}</p>
+          </Reveal>
+          {/* outer 16px radius, 8px padding, so the inner row is 8px (nested radius formula) */}
+          <Reveal delay={0.1}>
+            <div className="rounded-card border bg-card p-2" aria-hidden>
+              <div className="flex flex-wrap items-center gap-3 rounded-control border bg-background p-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-muted text-muted-foreground">
+                  <UserCheck className="size-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="body-5">{t("landing.sampleDoctorName")}</p>
+                  <p className="caption-5 mt-1 text-muted-foreground">
+                    {t("landing.sampleDoctorMeta")} · {t("landing.requestedAt")}
                   </p>
-
-                  <div className="flex flex-col gap-3 rounded-card border bg-muted p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-base font-semibold">{t("landing.recentHistoryTitle")}</span>
-                      <span className="font-mono text-sm font-medium tabular-nums text-primary">
-                        ID {SAMPLE_FILE_NUMBER}
-                      </span>
-                    </div>
-                    <ul className="flex flex-col gap-3 border-t pt-3">
-                      {timeline.map((row) => (
-                        <li key={row.left} className="flex items-center justify-between gap-4">
-                          <span className="text-[15px]">{row.left}</span>
-                          <span className="tabular-nums text-sm text-muted-foreground">{row.date}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <p className="body-6 mt-1 text-body">{t("landing.requestText")}</p>
                 </div>
-                <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-                  <Check className="size-4" strokeWidth={1.5} aria-hidden />
-                  {t("landing.retrievable")}
-                </p>
-              </article>
-
-              {/* Doctor card */}
-              <article className="flex h-full flex-col justify-between gap-6 rounded-card border bg-card p-6 shadow-card md:p-8">
-                <div className="flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <Stethoscope className="size-6 text-primary" strokeWidth={1.5} aria-hidden />
-                      <h3 className="font-display text-2xl font-medium leading-8">
-                        {t("landing.forDoctorsTitle")}
-                      </h3>
-                    </div>
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold tabular-nums text-on-secondary-container">
-                      {t("landing.patientsBadge")}
-                    </span>
-                  </div>
-                  <p className="text-pretty text-[15px] leading-6 text-body">
-                    {t("landing.forDoctorsBody")}
-                  </p>
-
-                  <div className="flex flex-col gap-3 rounded-card border bg-muted p-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-base font-semibold">{t("landing.rosterTitle")}</span>
-                      <span className="text-xs font-semibold text-primary">
-                        {t("landing.rosterKhartoum")}
-                      </span>
-                    </div>
-                    <ul className="flex flex-col gap-3 border-t pt-3">
-                      <li className="flex items-center justify-between gap-4">
-                        <div className="flex min-w-0 flex-col">
-                          <span className="text-[15px]">{t("landing.samplePatientName")}</span>
-                          <span className="font-mono text-sm tabular-nums text-muted-foreground">
-                            {SAMPLE_FILE_NUMBER} · O+
-                          </span>
-                        </div>
-                        <span className="rounded-full bg-success-container px-2.5 py-1 text-xs font-medium text-on-success-container">
-                          {t("landing.accessGranted")}
-                        </span>
-                      </li>
-                      <li className="flex items-center justify-between gap-4">
-                        <div className="flex min-w-0 flex-col">
-                          <span className="text-[15px]">{t("landing.samplePatient2Name")}</span>
-                          <span className="font-mono text-sm tabular-nums text-muted-foreground">
-                            {SAMPLE_FILE_NUMBER_2} · A+
-                          </span>
-                        </div>
-                        <span className="rounded-full bg-secondary-container px-2.5 py-1 text-xs font-medium text-on-secondary-container">
-                          {t("landing.pendingConsent")}
-                        </span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-                <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-                  <QrCode className="size-4" strokeWidth={1.5} aria-hidden />
-                  {t("landing.qrFooter")}
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* Consent built-in */}
-        <section id="consent" className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 py-16 md:py-20 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="flex flex-col gap-4 lg:col-span-6">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
-                <Lock className="size-5" strokeWidth={1.5} aria-hidden />
-                {t("landing.consentLabel")}
-              </p>
-              <h2 className="font-display text-[26px] font-medium leading-8 text-balance md:text-[36px] md:leading-[44px]">
-                {t("landing.consentTitle")}
-              </h2>
-              <p className="max-w-prose text-pretty text-lg leading-7 text-body">
-                {t("landing.consentBody")}
-              </p>
-              <ul className="flex flex-col gap-3 pt-1">
-                {consentBullets.map((b) => (
-                  <li key={b.label} className="flex items-center gap-3 text-[15px]">
-                    <b.icon className="size-4 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
-                    {b.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Interactive consent request preview */}
-            <div className="flex justify-center lg:col-span-6 lg:justify-end">
-              <article className="flex w-full max-w-md flex-col gap-4 rounded-card border bg-card p-6 shadow-card md:p-8">
-                <header className="flex items-start justify-between gap-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold text-primary">
-                      {t("landing.consentCardLabel")}
-                    </span>
-                    <h3 className="font-display text-xl font-semibold leading-7">
-                      {t("landing.consentCardTitle")}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">{t("landing.consentCardMeta")}</p>
-                  </div>
-                  <span
-                    role="status"
-                    className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-medium ${badgeClass}`}
-                  >
-                    {badgeText}
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <span className="button-sm inline-flex flex-1 items-center justify-center gap-2 rounded-control border px-3 py-2 sm:flex-none">
+                    <X className="size-5" aria-hidden /> {t("requests.deny")}
                   </span>
-                </header>
-
-                <div className="rounded-card border bg-muted p-4">
-                  <p className="text-[15px] leading-6 text-body">{t("landing.consentCardBody")}</p>
+                  <span className="button-sm inline-flex flex-1 items-center justify-center gap-2 rounded-control bg-primary px-3 py-2 text-primary-foreground sm:flex-none">
+                    <Check className="size-5" aria-hidden /> {t("requests.approve")}
+                  </span>
                 </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
 
-                <footer className="flex flex-wrap items-center gap-2 pt-1">
-                  {consent === "pending" ? (
-                    <>
-                      <Button onClick={() => setConsent("granted")}>
-                        <Check className="size-4" strokeWidth={1.5} aria-hidden />
-                        {t("requests.approve")}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => setConsent("denied")}
-                        className="border-input hover:bg-danger-container hover:text-on-danger-container"
-                      >
-                        <X className="size-4" strokeWidth={1.5} aria-hidden />
-                        {t("requests.deny")}
-                      </Button>
-                    </>
-                  ) : (
-                    <Button variant="ghost" onClick={() => setConsent("pending")}>
-                      <History className="size-4" strokeWidth={1.5} aria-hidden />
-                      {t("landing.consentTryAgain")}
-                    </Button>
-                  )}
-                </footer>
-              </article>
+        {/* 3. Benefits (4, outcome first) */}
+        <section aria-labelledby="benefits-heading" className="border-t py-16 lg:py-24">
+          <h2 id="benefits-heading" className="heading-5 md:heading-3">{t("landing.benefitsTitle")}</h2>
+          <ul className="mt-8 grid gap-x-12 sm:grid-cols-2">
+            {benefits.map((b) => (
+              <li key={b.title} className="flex items-start gap-3 border-b py-6">
+                <b.icon className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
+                <div>
+                  <h3 className="title-2">{b.title}</h3>
+                  <p className="body-6 mt-1 text-body">{b.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* 4. Tagline reveal (mandatory) */}
+        <section aria-label={t("landing.tagline")} className="border-t py-24">
+          <TaglineReveal text={t("landing.tagline")} />
+        </section>
+
+        {/* 5. Patients and doctors: two different messages */}
+        <section aria-labelledby="audience-heading" className="border-t py-16 lg:py-24">
+          <h2 id="audience-heading" className="heading-5 md:heading-3">{t("landing.audienceTitle")}</h2>
+          <div className="mt-8 grid gap-8 sm:grid-cols-2">
+            <div className="rounded-card border bg-card p-6">
+              <h3 className="title-1">{t("landing.patientsT")}</h3>
+              <p className="body-3 mt-2 text-body">{t("landing.patientsD")}</p>
+              <Button asChild size="landing" className="mt-6">
+                <a href="#/register">{t("landing.ctaCreate")}</a>
+              </Button>
+            </div>
+            <div className="rounded-card border bg-card p-6">
+              <h3 className="title-1">{t("landing.doctorsT")}</h3>
+              <p className="body-3 mt-2 text-body">{t("landing.doctorsD")}</p>
+              {/* TODO: if RegisterPage gains a ?role=doctor default, link to "#/register?role=doctor" */}
+              <Button asChild variant="outline" size="landing" className="mt-6">
+                <a href="#/register">{t("landing.doctorsCta")}</a>
+              </Button>
             </div>
           </div>
         </section>
 
-        {/* Extras */}
-        <section id="extras" className="scroll-mt-20 border-t bg-muted py-16 md:py-20">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 lg:px-8">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <h2 className="font-display text-[26px] font-medium leading-8 text-balance md:text-[36px] md:leading-[44px]">
-                {t("landing.extrasTitle")}
-              </h2>
-              <p className="text-pretty text-lg leading-7 text-body">{t("landing.extrasBody")}</p>
-            </div>
-
-            <div className="grid items-stretch gap-6 md:grid-cols-3">
-              {extras.map((x) => (
-                <article
-                  key={x.title}
-                  className="flex h-full flex-col gap-3 rounded-card border bg-card p-6"
-                >
-                  <x.icon className="size-6 text-primary" strokeWidth={1.5} aria-hidden />
-                  <h3 className="font-display text-xl font-semibold leading-7">{x.title}</h3>
-                  <p className="text-pretty text-[15px] leading-6 text-body">{x.body}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+        {/* 6. How it works */}
+        <section aria-labelledby="how-heading" className="border-t py-16 lg:py-24">
+          <h2 id="how-heading" className="heading-5 md:heading-3">{t("landing.howTitle")}</h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-0">
+            {steps.map((s, i) => (
+              <li key={s.n} className={i > 0 ? "sm:border-s sm:ps-6" : "sm:pe-6"}>
+                <span className="caption-2 font-mono tabular-nums text-muted-foreground">{s.n}</span>
+                <h3 className="title-2 mt-3">{s.title}</h3>
+                <p className="body-6 mt-1 text-body">{s.body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* Closing CTA */}
-        <section className="mx-auto flex w-full max-w-4xl flex-col items-center gap-6 px-6 py-16 text-center md:py-20 lg:px-8">
-          <h2 className="font-display text-[26px] font-medium leading-8 text-balance md:text-[36px] md:leading-[44px]">
-            {t("landing.closingTitle")}
-          </h2>
-          <p className="max-w-xl text-pretty text-lg leading-7 text-body">
-            {t("landing.closingBody")}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" onClick={() => navigate("/register")}>
-              {t("landing.ctaCreate")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-            </Button>
-            <Button size="lg" variant="outline" onClick={() => navigate("/register")}>
-              {t("landing.closingClinic")}
-            </Button>
+        {/* 7. Proof (renders nothing until SHOW_PUBLIC_STATS is true) */}
+        <PublicStats t={t} />
+
+        {/* 8. FAQ */}
+        <FaqSection t={t} />
+
+        {/* 9. Closing CTA, identical to the hero button */}
+        <section className="border-t py-16 lg:py-24">
+          <div className="flex flex-col gap-6 rounded-card border bg-card p-8 sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="heading-5">{t("landing.closingTitle")}</h2>
+              {t("landing.riskLine") ? (
+                <p className="caption-2 mt-2 text-muted-foreground">{t("landing.riskLine")}</p>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild size="landing">
+                <a href="#/register">
+                  {t("landing.ctaCreate")}
+                  <ArrowRight className="size-5 rtl:-scale-x-100" aria-hidden />
+                </a>
+              </Button>
+              <Button asChild variant="ghost" size="landing">
+                <a href="#/login">{t("landing.signIn")}</a>
+              </Button>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t bg-muted py-8">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-6 px-6 text-sm text-muted-foreground lg:px-8">
-          <div className="flex items-center gap-2">
-            <BrandMark name={t("common.appName")} glyphClassName="size-4" />
-          </div>
-          <nav aria-label={t("nav.footerNav")} className="flex flex-wrap items-center gap-4">
-            {navLinks.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => scrollTo(l.id)}
-                className={`transition-colors hover:text-primary ${FOCUS_RING}`}
-              >
-                {l.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => navigate("/login")}
-              className={`transition-colors hover:text-primary ${FOCUS_RING}`}
-            >
-              {t("landing.signIn")}
-            </button>
-          </nav>
-          <p>{t("landing.copyright")}</p>
-        </div>
-      </footer>
+      <LandingFooter t={t} />
     </div>
   );
 }

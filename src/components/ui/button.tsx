@@ -26,6 +26,8 @@ const buttonVariants = cva(
         sm: "h-8 rounded-control gap-2 px-3 has-[>svg]:px-3",
         lg: "h-10 rounded-control px-6 has-[>svg]:px-4",
         icon: "size-9",
+        landing: "rounded-control px-3 py-2 text-base font-semibold",
+        landingSm: "rounded-control px-3 py-2 text-sm font-semibold",
       },
     },
     defaultVariants: {
